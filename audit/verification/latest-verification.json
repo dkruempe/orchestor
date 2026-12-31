@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "timestamp": "2026-12-30T12:17:28.131984+00:00",
+  "timestamp": "2026-12-31T23:32:25.201508+00:00",
   "project": "orchestor",
   "project_root": "/home/dominik/orchestor",
   "profile": "strict",
@@ -126,16 +126,20 @@
     {
       "id": "GIT-001",
       "name": "Git state matches status",
-      "status": "NOT CHECKED",
-      "evidence": null,
-      "message": "Project is not a git repository"
+      "status": "PASS",
+      "evidence": {
+        "branch": "master",
+        "commit": "1c38023",
+        "dirty": true
+      },
+      "message": ""
     },
     {
       "id": "FRESH-001",
       "name": "Project status fresh",
-      "status": "PASS",
-      "evidence": "last_verified=2026-12-30, handoff=2026-12-30",
-      "message": ""
+      "status": "NOT CHECKED",
+      "evidence": null,
+      "message": "Freshness check disabled"
     },
     {
       "id": "SEC-001",
@@ -148,7 +152,7 @@
       "id": "CONT-001",
       "name": "Session continuity read confirmation",
       "status": "PASS",
-      "evidence": "logs/2026-12-30.md",
+      "evidence": "logs/2027-01-01.md",
       "message": ""
     },
     {

@@ -3,7 +3,8 @@
 - **Last updated:** 2027-01-01
 - **Branch:** master
 - **Commit:** - (initial commit; see `git log`)
-- **Working tree:** clean after the initial commit; `.autonomous/` is local runtime state and is git-ignored, never committed
+- **Working tree:** clean after commit; `.autonomous/` is local runtime state and is git-ignored, never committed
+- **Remote:** `origin` -> `github.com:dkruempe/orchestor.git` (private); `master` tracks `origin/master`
 
 ## Current objective
 
@@ -107,14 +108,14 @@ architecture/security/acceptance reviews and final report) is VERIFIED: all Phas
 
 ## Exact next action
 
-Deliver the final German report. Future changes require fresh verification and updated governance
-reports; commit/push only on explicit user authorization. A Git remote must be configured before
-pushing (none was configured at initial commit time).
+Initial commit pushed to `origin/master` (private `dkruempe/orchestor`) on 2027-01-01. Deliver the
+final German report. Future changes require fresh verification and updated governance reports;
+commit/push only on explicit user authorization.
 
 ## Actions requiring human approval
 
-- Git push and any deployment/publication: require explicit authorization; the initial local commit
-  was authorized by the user on 2027-01-01, but no remote was configured at that time.
+- Further Git push and any deployment/publication: require explicit authorization; the initial commit
+  and push to private `dkruempe/orchestor` were authorized by the user on 2027-01-01.
 - Guarded runtime actions (production deploy, destructive DB, deleting user data, external
   transactions/communication, access-control changes, irreversible operations, model migration) require
   structured approval through `orchctl approval-request` and a human-run `approval-grant`; model

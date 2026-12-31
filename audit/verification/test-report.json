@@ -1,0 +1,55 @@
+{
+  "evidence_id": "EV-TEST-20261230-MODELLOCK",
+  "type": "test_run",
+  "timestamp": "2026-12-30T12:00:00+00:00",
+  "baseline": "working-tree files in /home/dominik/orchestor (no git repository)",
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s orchestration/tests -v",
+      "exit_code": 0,
+      "summary": "Ran 97 tests in 228.951s - OK",
+      "artifact": "audit/verification/test-output.log",
+      "result": "PASS"
+    },
+    {
+      "command": "python3 orchestration/tests/smoke_lifecycle.py",
+      "exit_code": 0,
+      "summary": "stage=ACCEPTED, validation errors=0 warnings=0",
+      "artifact": "audit/verification/smoke-output.json",
+      "result": "PASS"
+    },
+    {
+      "command": "python3 -m py_compile orchestration/orchctl.py orchestration/tests/test_orchctl.py orchestration/tests/test_agent_definitions.py orchestration/tests/smoke_lifecycle.py scripts/verify_project_state.py",
+      "exit_code": 0,
+      "summary": "compile success (no output)",
+      "result": "PASS"
+    },
+    {
+      "command": "opencode debug config >/dev/null",
+      "exit_code": 0,
+      "summary": "configuration resolves",
+      "result": "PASS"
+    },
+    {
+      "command": "opencode debug agents",
+      "exit_code": 0,
+      "summary": "50 agents loaded; 29/29 catalog agents present; custom agents model=null",
+      "artifact": "audit/verification/opencode-validation.md",
+      "result": "PASS"
+    },
+    {
+      "command": "python3 orchestration/tests/runtime_model_lock_check.py",
+      "exit_code": 0,
+      "summary": "ok=true: init session API lock; matching primary/nested observed; primary mismatch blocked; wrong-child pin blocked; violations recorded",
+      "artifact": "audit/verification/model-lock-runtime-check.json",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "No pytest/ruff/mypy installed",
+    "Worktree mode disabled by design",
+    "Full LLM-driven multi-wave delivery on arbitrary application not benchmarked",
+    "VERIFIED is dispatch/runtime-metadata level, not provider-side attestation",
+    "compaction/generate hook routing not independently triggered in V2.7 discovery"
+  ]
+}

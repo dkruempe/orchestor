@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "autonomous-orchestrator",
+  "experimental": {
+    "todo": true,
+    "subagent_depth": 2
+  },
+  "worktree": {
+    "directory": "../orchestor-worktrees"
+  }
+}

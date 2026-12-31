@@ -1,0 +1,374 @@
+/* Phase 3 workflow filter/search bar (T-026).
+ * Scoped to .wf-filters; target sizes >= 24 CSS px, visible keyboard focus,
+ * reduced-motion support and 320px reflow without horizontal scrolling.
+ * No external URLs, imports or inline-only styling dependencies.
+ */
+
+.wf-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 0.75rem);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-4, 1rem);
+  border: 1px solid var(--color-border, #cbd5e1);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--color-surface, #ffffff);
+  color: var(--color-text, #0f172a);
+}
+
+.wf-filters *,
+.wf-filters *::before,
+.wf-filters *::after {
+  min-width: 0;
+}
+
+.wf-filters [hidden] {
+  display: none !important;
+}
+
+.wf-filters-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  min-width: 0;
+}
+
+.wf-filters-heading {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.wf-filters-help {
+  margin: 0;
+  max-width: var(--measure, 72ch);
+  color: var(--color-text-muted, #475569);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.wf-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3, 0.75rem);
+  min-width: 0;
+}
+
+.wf-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+.wf-filter-field-query {
+  flex: 2 1 18rem;
+}
+
+.wf-filter-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text, #0f172a);
+  overflow-wrap: anywhere;
+}
+
+/* Native controls: 24 CSS px minimum target size on all interactive parts. */
+.wf-filter-input,
+.wf-filter-select,
+.wf-filter-clear-all,
+.wf-filter-chip-remove {
+  min-height: var(--target-min, 24px);
+  min-width: var(--target-min, 24px);
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--color-text, #0f172a);
+  background-color: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border-strong, #94a3b8);
+  border-radius: var(--radius-sm, 4px);
+}
+
+.wf-filter-input,
+.wf-filter-select {
+  width: 100%;
+  padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
+  line-height: 1.4;
+}
+
+.wf-filter-input::placeholder {
+  color: var(--color-text-muted, #475569);
+  opacity: 1;
+}
+
+/* Coalesced/debounced input pending indicator (driven by data-filter-pending). */
+.wf-filters[data-filter-pending="true"] .wf-filter-input[type="search"] {
+  border-color: var(--color-accent, #0f766e);
+}
+
+.wf-filter-input:hover,
+.wf-filter-select:hover,
+.wf-filter-clear-all:hover,
+.wf-filter-chip-remove:hover {
+  border-color: var(--color-accent, #0f766e);
+  background-color: var(--color-surface-alt, #f1f5f9);
+}
+
+.wf-filter-actions {
+  display: flex;
+  align-items: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.wf-filter-clear-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1, 0.25rem);
+  min-height: var(--target-min, 24px);
+  min-width: var(--target-min, 24px);
+  padding: var(--space-1, 0.25rem) var(--space-3, 0.75rem);
+  font-weight: 600;
+  color: var(--color-link, #1d4ed8);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.wf-filter-clear-all[disabled],
+.wf-filter-clear-all[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.wf-filter-active {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  min-width: 0;
+}
+
+.wf-filters-subheading {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #475569);
+}
+
+.wf-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 0.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.wf-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1, 0.25rem);
+  max-width: 100%;
+  min-height: var(--target-min, 24px);
+  padding-left: var(--space-2, 0.5rem);
+  border: 1px solid var(--color-border-strong, #94a3b8);
+  border-radius: 999px;
+  background-color: var(--color-surface-alt, #f1f5f9);
+  color: var(--color-text, #0f172a);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.wf-filter-chip-text {
+  padding: var(--space-1, 0.25rem) 0;
+  overflow-wrap: anywhere;
+}
+
+.wf-filter-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min, 24px);
+  min-width: var(--target-min, 24px);
+  padding: 0 var(--space-2, 0.5rem);
+  border-width: 0 0 0 1px;
+  border-style: solid;
+  border-color: var(--color-border-strong, #94a3b8);
+  border-radius: 0 999px 999px 0;
+  background-color: transparent;
+  color: var(--color-text, #0f172a);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wf-filter-chip-empty {
+  color: var(--color-text-muted, #475569);
+  font-size: 0.88rem;
+  font-style: italic;
+}
+
+.wf-filter-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  min-width: 0;
+}
+
+.wf-filter-counts {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-text, #0f172a);
+  overflow-wrap: anywhere;
+}
+
+.wf-filter-summary {
+  margin: 0;
+  color: var(--color-text-muted, #475569);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.wf-filter-empty {
+  margin: 0;
+  max-width: var(--measure, 72ch);
+  padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+  border-left: 4px solid var(--tone-waiting-border, #b45309);
+  border-radius: var(--radius-sm, 4px);
+  background-color: var(--tone-waiting-bg, #fff4d6);
+  color: var(--tone-waiting-fg, #8a5a00);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.wf-filter-empty[data-empty-kind="no-plan"] {
+  border-left-color: var(--tone-idle-border, #64748b);
+  background-color: var(--tone-idle-bg, #edf2f7);
+  color: var(--tone-idle-fg, #334155);
+}
+
+/* Visually hidden polite live region (mirrors the base utility for safety). */
+.wf-filter-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Visible keyboard focus for every interactive filter element. */
+.wf-filters input:focus-visible,
+.wf-filters select:focus-visible,
+.wf-filters button:focus-visible,
+.wf-filters [tabindex]:focus-visible,
+.wf-filter-input:focus-visible,
+.wf-filter-select:focus-visible,
+.wf-filter-clear-all:focus-visible,
+.wf-filter-chip-remove:focus-visible {
+  outline: 3px solid var(--color-focus, #1d4ed8);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm, 4px);
+}
+
+@media (max-width: 768px) {
+  .wf-filter-controls {
+    gap: var(--space-2, 0.5rem);
+  }
+
+  .wf-filter-field,
+  .wf-filter-field-query {
+    flex: 1 1 100%;
+  }
+
+  .wf-filter-actions {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .wf-filters {
+    padding: var(--space-3, 0.75rem);
+  }
+
+  .wf-filter-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wf-filter-field,
+  .wf-filter-field-query,
+  .wf-filter-actions {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .wf-filter-clear-all {
+    width: 100%;
+  }
+
+  .wf-filter-chips {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wf-filter-chip {
+    justify-content: space-between;
+    width: 100%;
+    border-radius: var(--radius-md, 8px);
+  }
+
+  .wf-filter-chip-remove {
+    border-radius: var(--radius-sm, 4px);
+  }
+}
+
+@media (max-width: 320px) {
+  .wf-filters {
+    padding: var(--space-2, 0.5rem);
+  }
+
+  .wf-filters-heading {
+    font-size: 0.95rem;
+  }
+
+  .wf-filter-field,
+  .wf-filter-field-query {
+    width: 100%;
+  }
+
+  .wf-filter-input,
+  .wf-filter-select {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wf-filter-input,
+  .wf-filter-select,
+  .wf-filter-clear-all,
+  .wf-filter-chip-remove {
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-filters *,
+  .wf-filters *::before,
+  .wf-filters *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

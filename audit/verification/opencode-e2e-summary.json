@@ -1,0 +1,322 @@
+{
+  "projects": [
+    {
+      "project_id": "20261229-build-a-tiny-standalone-command",
+      "stage": "ACCEPTED",
+      "plan_version": 3,
+      "approved_plan_version": 3,
+      "current_wave": null,
+      "waves": {
+        "W1": "ACCEPTED"
+      },
+      "tasks": {
+        "T-001": {
+          "status": "COMPLETED",
+          "agent": "backend-engineer",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "attempts": 1,
+          "tests": 2
+        }
+      },
+      "reviews": [
+        {
+          "id": "RV-001",
+          "phase": "planning",
+          "reviewer": "plan-performance-reviewer",
+          "dimension": "performance",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 1,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-002",
+          "phase": "planning",
+          "reviewer": "plan-ux-reviewer",
+          "dimension": "ux-ui",
+          "verdict": "FAIL",
+          "session_id": "ses_<redacted>",
+          "findings": 3,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-003",
+          "phase": "planning",
+          "reviewer": "plan-maintainability-reviewer",
+          "dimension": "maintainability",
+          "verdict": "FAIL",
+          "session_id": "ses_<redacted>",
+          "findings": 3,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-004",
+          "phase": "planning",
+          "reviewer": "plan-feasibility-reviewer",
+          "dimension": "feasibility",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 4,
+          "open_findings": 4
+        },
+        {
+          "id": "RV-005",
+          "phase": "planning",
+          "reviewer": "plan-execution-reviewer",
+          "dimension": "execution-parallelism",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 1,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-006",
+          "phase": "planning",
+          "reviewer": "plan-security-reviewer",
+          "dimension": "security",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 2,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-007",
+          "phase": "planning",
+          "reviewer": "plan-architecture-reviewer",
+          "dimension": "architecture",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 2,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-008",
+          "phase": "planning",
+          "reviewer": "plan-testing-reviewer",
+          "dimension": "testing",
+          "verdict": "FAIL",
+          "session_id": "ses_<redacted>",
+          "findings": 5,
+          "open_findings": 3
+        },
+        {
+          "id": "RV-009",
+          "phase": "planning",
+          "reviewer": "plan-architecture-reviewer",
+          "dimension": "architecture",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 2,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-010",
+          "phase": "planning",
+          "reviewer": "plan-feasibility-reviewer",
+          "dimension": "feasibility",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 2,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-011",
+          "phase": "planning",
+          "reviewer": "plan-performance-reviewer",
+          "dimension": "performance",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 1,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-012",
+          "phase": "planning",
+          "reviewer": "plan-execution-reviewer",
+          "dimension": "execution-parallelism",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 1,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-013",
+          "phase": "planning",
+          "reviewer": "plan-security-reviewer",
+          "dimension": "security",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 1,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-014",
+          "phase": "planning",
+          "reviewer": "plan-maintainability-reviewer",
+          "dimension": "maintainability",
+          "verdict": "FAIL",
+          "session_id": "ses_<redacted>",
+          "findings": 2,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-015",
+          "phase": "planning",
+          "reviewer": "plan-ux-reviewer",
+          "dimension": "ux-ui",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 2,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-016",
+          "phase": "planning",
+          "reviewer": "plan-testing-reviewer",
+          "dimension": "testing",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 2,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-017",
+          "phase": "planning",
+          "reviewer": "plan-execution-reviewer",
+          "dimension": "execution-parallelism",
+          "verdict": "PASS",
+          "session_id": null,
+          "findings": 1,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-018",
+          "phase": "planning",
+          "reviewer": "plan-performance-reviewer",
+          "dimension": "performance",
+          "verdict": "PASS",
+          "session_id": null,
+          "findings": 1,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-019",
+          "phase": "planning",
+          "reviewer": "plan-security-reviewer",
+          "dimension": "security",
+          "verdict": "PASS",
+          "session_id": null,
+          "findings": 2,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-020",
+          "phase": "planning",
+          "reviewer": "plan-ux-reviewer",
+          "dimension": "ux-ui",
+          "verdict": "PASS",
+          "session_id": null,
+          "findings": 2,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-021",
+          "phase": "planning",
+          "reviewer": "plan-architecture-reviewer",
+          "dimension": "architecture",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 4,
+          "open_findings": 4
+        },
+        {
+          "id": "RV-022",
+          "phase": "planning",
+          "reviewer": "plan-feasibility-reviewer",
+          "dimension": "feasibility",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 3,
+          "open_findings": 3
+        },
+        {
+          "id": "RV-023",
+          "phase": "planning",
+          "reviewer": "plan-testing-reviewer",
+          "dimension": "testing",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 4,
+          "open_findings": 4
+        },
+        {
+          "id": "RV-024",
+          "phase": "planning",
+          "reviewer": "plan-maintainability-reviewer",
+          "dimension": "maintainability",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 3,
+          "open_findings": 3
+        },
+        {
+          "id": "RV-025",
+          "phase": "execution",
+          "reviewer": "code-reviewer",
+          "dimension": "code",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 1,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-026",
+          "phase": "execution",
+          "reviewer": "testing-reviewer",
+          "dimension": "testing",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 1,
+          "open_findings": 1
+        },
+        {
+          "id": "RV-027",
+          "phase": "execution",
+          "reviewer": "security-reviewer",
+          "dimension": "security",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 2,
+          "open_findings": 2
+        },
+        {
+          "id": "RV-028",
+          "phase": "final",
+          "reviewer": "acceptance-reviewer",
+          "dimension": "user_acceptance",
+          "verdict": "PASS",
+          "session_id": "ses_<redacted>",
+          "findings": 6,
+          "open_findings": 6
+        }
+      ],
+      "metrics": {
+        "tasks_completed": 1,
+        "tasks_failed": 0,
+        "retries": 0,
+        "reviews": 28,
+        "findings_total": 64,
+        "blocking_findings_resolved": 5
+      },
+      "requirements": {
+        "functional": 5,
+        "non_functional": 5,
+        "user_stories": 4,
+        "assumptions": 7,
+        "open_questions": 5,
+        "source": ".autonomous/projects/20261229-build-a-tiny-standalone-command/PLANNING/discovery.json"
+      },
+      "acceptance_summary": "Delivered a standard-library-only Python notes CLI (demo_app/notes.py) with add/list/delete, monotonic integer ids, shape-validated JSON load (missing-file vs other-OSError, int-not-bool ids, unique ids), atomic 0600 mkstemp+os.fdopen+os.replace persistence with temp cleanup, and NOTES_FILE/~/.notes.json path resolution, plus a 29-case unittest suite (tests/test_notes.py). W1 accepted; code/testing/security execution reviews PASS (RV-025/026/027); independent final user-acceptance review PASS (RV-028); only Low advisory findings remain. ADR-002 defers a standalone README in favor of argparse --help + inline docs."
+    }
+  ]
+}

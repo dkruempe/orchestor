@@ -1,0 +1,26 @@
+{
+  "reviewer": "security-reviewer",
+  "dimension": "security",
+  "verdict": "PASS",
+  "summary": "demo_app/notes.py is a single-module, stdlib-only CLI (argparse, json, os, sys, tempfile, pathlib). A grep of the whole file for subprocess|os.system|os.popen|eval(|exec(|pickle|socket|urllib|requests|http|__import__|input( returned zero matches; there is no shell/command execution, no network access, no third-party dependency, and no unsafe deserialization (json.load/json.dump only). Note text and ids never reach a path or command: resolve_notes_path (notes.py:187-199) reads NOTES_FILE or Path.home()/'.notes.json', delete id is pinned by argparse type=int (notes.py:245-249) and delete_note re-checks type(note_id) is int (notes.py:177), and text is serialized/echoed strictly as data (json.dump ensure_ascii=False notes.py:127). load_notes distinguishes a genuinely missing file (FileNotFoundError -> [] notes.py:86-87) from every other OSError (notes.py:96-98), UnicodeDecodeError (notes.py:88-91), and JSONDecodeError (notes.py:92-95), then shape-validates via _validate_notes (notes.py:29-71): list of dicts, id int-not-bool (type() is int, notes.py:56), text str (notes.py:61), unique ids (notes.py:65-69); all error paths surface an actionable stderr message with no traceback (main notes.py:302-308). save_notes uses exactly the pinned recipe tempfile.mkstemp(dir=target.parent, prefix=target.name+'.', suffix='.tmp') (0600 default, notes.py:119-123), os.fdopen(fd,'w',encoding='utf-8') (notes.py:125), write/flush/close (notes.py:127-129), os.replace(tmp_path, target) (notes.py:130), and unlinks the temp on any exception (notes.py:138-142); no NamedTemporaryFile. No secrets or credentials are embedded or logged and error messages leak only the user's own path, an entry index, an id value, the JSON parser position, or the OS strerror. The test suite independently asserts the security-relevant behavior: restrictive permissions after create AND rewrite (test_notes.py:332-344), malformed/corrupt/boolean/duplicate and non-UTF-8 inputs (test_notes.py:200-260), invalid/unwritable paths (test_notes.py:271-286, 346-367), atomic replace temp-file spy and exception cleanup (test_notes.py:288-323), and absence of NamedTemporaryFile (test_notes.py:325-330). The only findings are two Low advisory items that sit within the documented single-user/local threat model and do not block.",
+  "findings": [
+    {
+      "severity": "Low",
+      "category": "terminal-injection",
+      "description": "Note text is rendered verbatim to stdout in the add confirmation and list output without filtering terminal control/escape sequences (e.g. ANSI escapes, OSC hyperlinks), so a note containing such sequences would be interpreted by the user's own terminal. This is the explicitly accepted R-006 limitation (probability low, impact low, single-user/local scope, no privilege-boundary crossing) and is expected per the approved plan quality_strategy.security.",
+      "evidence": "demo_app/notes.py:282, 291, 298 (print of note['text']); PLANNING/plan-v3.json risk R-006 (lines 333-345)",
+      "component": "demo_app/notes.py",
+      "fix": "None required for this delivery; keep as accepted risk. Revisit control-character escaping only if the tool gains a network or multi-user surface.",
+      "acceptance": "R-006 remains recorded as accepted status in the plan risk register."
+    },
+    {
+      "severity": "Low",
+      "category": "symlink-read-vs-replace-asymmetry",
+      "description": "load_notes opens the target with Path.open() (follows a symbolic link at NOTES_FILE), whereas save_notes' os.replace replaces the symlink itself rather than its referent. If NOTES_FILE were attacker-controllable this would be worth hardening; under the stated single-user/local threat model NOTES_FILE is set by the same user against their own files, so no privilege boundary is crossed. Documented as advisory only.",
+      "evidence": "demo_app/notes.py:84 (target.open follows symlink) vs notes.py:130 (os.replace overwrites the link); plan threat model single-user/local per ADR-001 and plan risks",
+      "component": "demo_app/notes.py",
+      "fix": "No change required for the current scope. If a shared/daemon surface is ever added, resolve the real target (e.g. os.path.realpath) consistently on both load and save and re-assess under the widened threat model.",
+      "acceptance": "Accepted threat model remains single-user/local; no cross-user NOTES_FILE control is introduced."
+    }
+  ]
+}

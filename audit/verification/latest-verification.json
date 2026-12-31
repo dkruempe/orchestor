@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "timestamp": "2026-12-30T12:17:28.131984+00:00",
+  "project": "orchestor",
+  "project_root": "/home/dominik/orchestor",
+  "profile": "strict",
+  "checks": [
+    {
+      "id": "DOC-001",
+      "name": "Required documentation exists",
+      "status": "PASS",
+      "evidence": [
+        "AGENTS.md",
+        "PROJECT_STATUS.md",
+        "PROJECT_PLAN.md",
+        "PROJECT_REQUIREMENTS.md",
+        "PROJECT_DECISIONS.md",
+        "PROJECT_RISKS.md",
+        "QUALITY_GATES.md",
+        "HANDOFF.md"
+      ],
+      "message": ""
+    },
+    {
+      "id": "DOC-002",
+      "name": "Required governance directories exist",
+      "status": "PASS",
+      "evidence": [
+        "decisions",
+        "audit",
+        "logs"
+      ],
+      "message": ""
+    },
+    {
+      "id": "DOC-003",
+      "name": "Audit report exists (strict)",
+      "status": "PASS",
+      "evidence": [
+        "audit/13_model_lock_implementation.md",
+        "audit/15_model_lock_phase_f_remediation.md",
+        "audit/06_architecture_review.md",
+        "audit/04_state_management.md",
+        "audit/03_agent_model.md",
+        "audit/09_final_readiness.md",
+        "audit/11_model_lock_design.md",
+        "audit/README.md",
+        "audit/14_model_lock_verification.md",
+        "audit/08_verification_report.md",
+        "audit/16_model_lock_architecture_review.md",
+        "audit/17_model_lock_security_review.md",
+        "audit/12_model_lock_phase_c_reviews.md",
+        "audit/18_model_lock_acceptance_review.md",
+        "audit/00_environment_discovery.md",
+        "audit/05_security_and_permissions.md",
+        "audit/02_architecture.md",
+        "audit/01_requirements.md",
+        "audit/07_implementation_report.md",
+        "audit/10_model_lock_discovery.md"
+      ],
+      "message": ""
+    },
+    {
+      "id": "STRUCT-001",
+      "name": "Required sections present",
+      "status": "PASS",
+      "evidence": null,
+      "message": ""
+    },
+    {
+      "id": "META-001",
+      "name": "Project metadata valid",
+      "status": "PASS",
+      "evidence": "metadata present and valid",
+      "message": ""
+    },
+    {
+      "id": "ID-001",
+      "name": "Task/requirement/ADR IDs and statuses valid",
+      "status": "PASS",
+      "evidence": "tasks=11, requirements=42, ADRs=5",
+      "message": ""
+    },
+    {
+      "id": "TRACE-001",
+      "name": "Requirement/task/ADR traceability valid",
+      "status": "PASS",
+      "evidence": "checked 5 ADRs",
+      "message": ""
+    },
+    {
+      "id": "EVID-001",
+      "name": "Verified items have resolvable evidence",
+      "status": "PASS",
+      "evidence": "verified_tasks=11",
+      "message": ""
+    },
+    {
+      "id": "DOD-001",
+      "name": "Definition of Done checklist valid",
+      "status": "PASS",
+      "evidence": "6 mandatory items checked",
+      "message": ""
+    },
+    {
+      "id": "STATUS-001",
+      "name": "Project status consistency",
+      "status": "PASS",
+      "evidence": null,
+      "message": ""
+    },
+    {
+      "id": "HANDOFF-001",
+      "name": "Handoff complete",
+      "status": "PASS",
+      "evidence": null,
+      "message": ""
+    },
+    {
+      "id": "REF-001",
+      "name": "Audit and evidence references resolve",
+      "status": "PASS",
+      "evidence": null,
+      "message": ""
+    },
+    {
+      "id": "GIT-001",
+      "name": "Git state matches status",
+      "status": "NOT CHECKED",
+      "evidence": null,
+      "message": "Project is not a git repository"
+    },
+    {
+      "id": "FRESH-001",
+      "name": "Project status fresh",
+      "status": "PASS",
+      "evidence": "last_verified=2026-12-30, handoff=2026-12-30",
+      "message": ""
+    },
+    {
+      "id": "SEC-001",
+      "name": "No accidental secrets in governance artifacts",
+      "status": "PASS",
+      "evidence": null,
+      "message": ""
+    },
+    {
+      "id": "CONT-001",
+      "name": "Session continuity read confirmation",
+      "status": "PASS",
+      "evidence": "logs/2026-12-30.md",
+      "message": ""
+    },
+    {
+      "id": "AGENTS-001",
+      "name": "Project AGENTS.md governance reference and no weakening rules",
+      "status": "PASS",
+      "evidence": null,
+      "message": ""
+    }
+  ],
+  "summary": {
+    "pass": 16,
+    "warn": 0,
+    "fail": 0,
+    "not_checked": 1
+  },
+  "overall_status": "PASS"
+}

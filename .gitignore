@@ -1,0 +1,14 @@
+# Local orchestrator runtime state (contains session IDs; never shared or committed)
+.autonomous/
+# Per-project runtime channel token (0600, local secret; generated locally, never committed)
+.opencode/plugins/.runtime-token
+
+# Python bytecode and tooling caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/

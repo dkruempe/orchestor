@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase 2 + Phase 3 Accessibility Harness</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/views-a.css">
+  <link rel="stylesheet" href="/static/css/views-b.css">
+  <link rel="stylesheet" href="/static/css/views-c.css">
+  <link rel="stylesheet" href="/static/css/filters.css">
+  <link rel="stylesheet" href="/static/css/workflow.css">
+  <link rel="stylesheet" href="/static/css/workflow-controls.css">
+</head>
+<body data-testkit-boot="browser-harness" data-a11y-harness="phase2-phase3">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app-shell" data-a11y-shell="true">
+    <header class="app-header" role="banner">
+      <div class="brand-block">
+        <p class="eyebrow">Autonomous Orchestration</p>
+        <h1 id="a11y-harness-heading">Phase 2 + Phase 3 Accessibility Harness</h1>
+      </div>
+      <ul class="shell-badges" aria-label="Harness mode">
+        <li class="badge badge-readonly" data-badge="read-only">
+          <span class="badge-icon" aria-hidden="true">🔒</span>
+          <span class="badge-label">Read-only</span>
+        </li>
+        <li class="badge badge-localhost" data-badge="localhost-only">
+          <span class="badge-icon" aria-hidden="true">⌂</span>
+          <span class="badge-label">Localhost only</span>
+        </li>
+      </ul>
+    </header>
+
+    <div id="shell-live-region" class="visually-hidden" data-role="shell-live-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="app-layout">
+      <aside class="app-sidebar" aria-label="Project navigation">
+        <nav id="project-switcher" class="project-switcher" aria-label="Project switcher" data-role="project-switcher">
+          <p class="nav-label" id="project-switcher-label">Projects</p>
+          <ul id="project-switcher-list" class="project-switcher-list" aria-labelledby="project-switcher-label">
+            <li><a class="project-link" href="#/projects/scale-300-project/workflow" aria-current="page" data-project-id="scale-300-project">scale-300-project</a></li>
+            <li><a class="project-link" href="#/projects/fixture-project/overview" data-project-id="fixture-project">fixture-project</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="app-content">
+        <nav id="project-tabs" class="project-tabs" aria-label="Project views" data-role="project-tabs">
+          <a class="tab-link" href="#/projects/scale-300-project/overview" data-view="overview">Overview</a>
+          <a class="tab-link" href="#/projects/scale-300-project/health" data-view="health">Health</a>
+          <a class="tab-link" href="#/projects/scale-300-project/model-lock" data-view="model-lock">Model lock</a>
+          <a class="tab-link" href="#/projects/scale-300-project/agents" data-view="agents">Agents</a>
+          <a class="tab-link" href="#/projects/scale-300-project/delegations" data-view="delegations">Delegations</a>
+          <a class="tab-link" href="#/projects/scale-300-project/activity" data-view="activity">Activity</a>
+          <a class="tab-link" href="#/projects/scale-300-project/documents" data-view="documents">Documents</a>
+          <a class="tab-link" href="#/projects/scale-300-project/workflow" data-view="workflow" aria-current="page">Workflow</a>
+        </nav>
+
+        <main id="main-content" class="app-main" tabindex="-1">
+          <section class="wf-workflow-view views-wf" data-role="workflow-view" aria-labelledby="a11y-workflow-heading">
+            <header class="wf-header">
+              <h2 id="a11y-workflow-heading" class="wf-heading">Workflow Accessibility Harness</h2>
+              <p class="wf-project-line" data-role="workflow-project-line">Project: scale-300-project (real fixture-backed cases loaded through testkit)</p>
+            </header>
+
+            <section class="state-panel" aria-labelledby="harness-heading">
+              <h2 id="harness-heading">Test Results</h2>
+              <p class="limitation-note">This self-contained harness loads the real dashboard CSS, real frontend CSS modules, the real JS modules/fixtures and the shared test cases through the restricted loopback harness. Open it with the dashboard route hash <code>#/projects/mem/overview</code> so the shared in-memory hash-router case has a deterministic browser route. No inline script, inline style, event-handler attribute or external resource is used.</p>
+              <p role="status" aria-live="polite" aria-atomic="true" id="harness-status">Loading test cases...</p>
+              <p id="harness-summary">Total: 0 | PASS: 0 | FAIL: 0</p>
+              <dl id="harness-counts">
+                <dt>Total</dt>
+                <dd id="harness-total">0</dd>
+                <dt>Passed</dt>
+                <dd id="harness-passed">0</dd>
+                <dt>Failed</dt>
+                <dd id="harness-failed">0</dd>
+              </dl>
+              <h3>Case Results</h3>
+              <ul id="harness-results" aria-label="Frontend test case results"></ul>
+            </section>
+
+            <section class="wf-legend-section" aria-labelledby="walkthrough-heading">
+              <h3 id="walkthrough-heading" class="wf-section-heading">Keyboard-only walkthrough (no mouse)</h3>
+              <p class="wf-section-note">Exercise the real dashboard shell at <code>#/projects/&lt;projectId&gt;/workflow</code> using only Tab, Shift+Tab, Enter, Space, Escape, Arrow keys and the documented viewport keys. This harness provides the same focusable tutorial path (links, controls, graph node, table alternative, dialog markup and documents region) styled with the production CSS.</p>
+              <ol class="wf-legend-list">
+                <li>Project switcher: Tab from the document start lands on the skip link, then project links with <code>aria-current="page"</code> visible; Enter opens the project-scoped route.</li>
+                <li>Project view tabs: Tab through Overview, Health, Model lock, Agents, Delegations, Activity, Documents and Workflow; Enter navigates without a page reload.</li>
+                <li>Workflow filters: labelled search input and select controls, chips and Clear all filters; search updates after the coalesced 120 ms input debounce and select filters apply immediately.</li>
+                <li>DAG node / table selection: Tab enters the graph region and roving task nodes (Arrow keys move, Home/End jump, Enter/Space opens the detail drawer) or the synchronized task table rows.</li>
+                <li>Task drawer loading/error/retry: the dialog shows a polite loading status, an assertive structured error panel with Retry for retryable failures, and inert text-only content when ready.</li>
+                <li>Escape and focus return: Escape or the Close button closes the modal dialog, restores background inert/aria-hidden state and returns focus to the originating node or table row.</li>
+                <li>Zoom/pan/fit/reset: operate the viewport toolbar buttons or, with the graph region or a focused task node, use + or =, - or _, 0 or R and F; arrow keys pan when the region (not a node) is focused.</li>
+                <li>Collapse/expand: activate the labeled wave/group controls with Enter or Space; <code>aria-expanded</code> reflects the state and the table alternative keeps every row reachable.</li>
+                <li>SSE status: the persistent shell live region announces updates politely; connection status exposes idle, connected, polling, reconnecting and disconnected text/icon cues.</li>
+                <li>Documents: select a document, read the labelled content region and verify monotonic headings below the reader title plus derived-artifact limitations.</li>
+              </ol>
+              <p class="wf-limitation" data-role="workflow-freshness-limitation">ACTIVE means fresh evidence within the active time window, not proven process liveness. IN_PROGRESS alone never implies ACTIVE. VERIFIED means OpenCode dispatch/runtime metadata matched the lock, not provider-side attestation. Derived view; authoritative lifecycle and gate enforcement remain in orchestration/orchctl.py.</p>
+            </section>
+
+            <section class="wf-graph-section" aria-labelledby="a11y-graph-heading" data-role="workflow-graph-section">
+              <h3 id="a11y-graph-heading" class="wf-section-heading">Workflow dependency graph (keyboard demo)</h3>
+              <p id="a11y-graph-help" class="wf-section-note">Tab to the graph region or task node. Arrow keys move between nodes, Home and End jump to the first or last node, and Enter or Space selects a task. Viewport keys: + or = zoom in, - or _ zoom out, 0 or R reset, F fit. The task table below is the complete text alternative.</p>
+              <a class="wf-control wf-table-link" href="#workflow-task-table" data-role="workflow-table-link">Skip graph to accessible task table</a>
+
+              <div class="wf-graph-toolbar" data-role="workflow-graph-toolbar">
+                <div class="wf-viewport-host" data-role="workflow-viewport-host">
+                  <div class="wf-viewport-controls" role="toolbar" aria-label="Graph viewport controls" data-role="viewport-controls">
+                    <button type="button" class="wf-viewport-control" data-role="viewport-control" data-viewport-action="zoom-in" aria-label="Zoom in" aria-keyshortcuts="+ =" title="Zoom in (+)">Zoom in</button>
+                    <button type="button" class="wf-viewport-control" data-role="viewport-control" data-viewport-action="zoom-out" aria-label="Zoom out" aria-keyshortcuts="- _" title="Zoom out (-)">Zoom out</button>
+                    <button type="button" class="wf-viewport-control" data-role="viewport-control" data-viewport-action="fit" aria-label="Fit graph to view" aria-keyshortcuts="F Home" title="Fit to view (F)">Fit to view</button>
+                    <button type="button" class="wf-viewport-control" data-role="viewport-control" data-viewport-action="reset" aria-label="Reset zoom and pan" aria-keyshortcuts="0 R" title="Reset view (0)">Reset view</button>
+                    <span class="wf-viewport-status" role="status" aria-live="polite" aria-atomic="true" data-role="viewport-status" data-zoom-percent="100" aria-label="Zoom 100 percent">Zoom 100%. Pan 0, 0.</span>
+                    <p class="wf-viewport-help" id="a11y-viewport-help" data-role="viewport-help">Viewport keys: + or = zoom in; - or _ zoom out; 0 or R reset; F fit to view; Arrow keys pan (Shift pans farther). Task node keys keep Arrow/Home/End/Enter/Space for node navigation and focus stays on the node.</p>
+                  </div>
+                </div>
+                <div class="wf-collapse-host" data-role="workflow-collapse-host">
+                  <div class="wf-collapse-controls" role="toolbar" aria-label="Collapse and expand waves and groups" data-role="collapse-controls">
+                    <button type="button" class="wf-control wf-collapse-control" data-role="collapse-control" data-collapse-action="collapse-wave" data-wave-id="W1" aria-expanded="true" aria-label="Collapse wave W1 (5 tasks)" aria-keyshortcuts="Enter Space" title="Collapse wave W1 (5 tasks)">Collapse wave W1</button>
+                    <button type="button" class="wf-control wf-collapse-control" data-role="collapse-control" data-collapse-action="expand-wave" data-wave-id="W20" aria-expanded="false" aria-label="Expand wave W20 (15 tasks)" aria-keyshortcuts="Enter Space" title="Expand wave W20 (15 tasks)">Expand wave W20</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wf-graph-viewport" role="region" aria-label="Scrollable workflow dependency graph" aria-describedby="a11y-graph-help" tabindex="0" data-role="workflow-graph-region">
+                <svg class="wf-graph-svg" viewBox="0 0 420 180" width="100%" height="100%" role="group" aria-roledescription="Workflow dependency graph" aria-labelledby="a11y-svg-title a11y-svg-desc" focusable="false" data-role="workflow-graph-svg" data-render-mode="full" data-node-count="1" data-total-node-count="1" data-edge-count="0" data-lane-count="1" data-semantic-zoom="detail" data-zoom="1" data-pan-x="0" data-pan-y="0" data-current-wave="W20">
+                  <title id="a11y-svg-title">Workflow dependency graph: current wave W20</title>
+                  <desc id="a11y-svg-desc">Showing 1 of 1 tasks across 1 waves with 0 dependency edges. Current wave W20. Wave lanes show dependency order and grouping, not proof of parallel execution; ownership mode serializes shared-tree writers. ACTIVE means fresh evidence within the active time window, not proven process liveness. VERIFIED means OpenCode dispatch/runtime metadata matched the lock, not provider-side attestation.</desc>
+                  <rect class="wf-lane is-current" x="12" y="12" width="396" height="156" rx="10" ry="10" aria-hidden="true" data-role="dag-lane" data-wave-id="W20" data-current="true"></rect>
+                  <text class="wf-lane-label is-current" x="24" y="34" dominant-baseline="middle" aria-hidden="true" data-role="dag-lane-label" data-wave-id="W20">W20 · CURRENT WAVE · In progress · Gate pending</text>
+                  <rect class="wf-node tone-in_progress freshness-active in-current-wave" id="a11y-node-T-287" x="60" y="60" width="180" height="60" rx="8" ry="8" tabindex="0" role="button" aria-label="Task T-287: Fixture task T-287. Status In progress (IN_PROGRESS). Freshness ACTIVE: Active (fresh evidence). Reason: Fresh evidence within the active time window. Last evidence: 2026-12-30 12:04:52 UTC. ACTIVE means fresh evidence within the active time window, not proven process liveness. IN_PROGRESS alone never implies ACTIVE." aria-pressed="false" aria-roledescription="task node" aria-keyshortcuts="Enter Space" data-role="dag-node" data-task-id="T-287" data-wave="W20" data-status="IN_PROGRESS" data-freshness-state="ACTIVE" data-gate-status="PENDING" data-selected="false" data-current-wave="true" data-focus-key="workflow:graph-node:T-287"></rect>
+                  <text class="wf-node-label" x="70" y="90" dominant-baseline="middle" aria-hidden="true" data-role="dag-node-label" data-task-id="T-287">◐ T-287 · Fixture task T-287 · ACTIVE</text>
+                </svg>
+              </div>
+
+              <p class="wf-selection-status" data-role="workflow-selection-status" role="status" aria-live="polite" aria-atomic="true">No task selected. Choose a task node in the graph or a row in the accessible table to open task details.</p>
+            </section>
+
+            <section class="wf-filters workflow-filters" data-role="workflow-filters" aria-labelledby="a11y-filter-heading">
+              <div class="wf-filters-header">
+                <h3 id="a11y-filter-heading" class="wf-filters-heading">Filter workflow (keyboard demo)</h3>
+                <p class="wf-filters-help" id="a11y-filter-help">Search task id, title or objective and combine exact filters. Search updates shortly after typing; select filters apply immediately. Clear a chip or use Clear all filters to reset.</p>
+              </div>
+              <div class="wf-filter-controls" role="search" aria-label="Workflow filters" data-role="filter-controls">
+                <div class="wf-filter-field wf-filter-field-query">
+                  <label class="wf-filter-label" for="a11y-filter-search">Search task id, title or objective</label>
+                  <input class="wf-filter-input" id="a11y-filter-search" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search task id, title or objective" aria-label="Search task id, title or objective" aria-describedby="a11y-filter-help" aria-controls="a11y-filter-results" data-role="filter-search" data-filter-key="query">
+                </div>
+                <div class="wf-filter-field wf-filter-field-status">
+                  <label class="wf-filter-label" for="a11y-filter-status">Task status</label>
+                  <select class="wf-filter-select" id="a11y-filter-status" name="status" aria-label="Task status" aria-describedby="a11y-filter-help" aria-controls="a11y-filter-results" data-role="filter-select" data-filter-key="status">
+                    <option value="">All statuses</option>
+                    <option value="IN_PROGRESS">In progress</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="FAILED">Failed</option>
+                  </select>
+                </div>
+                <div class="wf-filter-field wf-filter-field-wave">
+                  <label class="wf-filter-label" for="a11y-filter-wave">Wave</label>
+                  <select class="wf-filter-select" id="a11y-filter-wave" name="wave" aria-label="Wave" aria-describedby="a11y-filter-help" aria-controls="a11y-filter-results" data-role="filter-select" data-filter-key="wave">
+                    <option value="">All waves</option>
+                    <option value="W20">W20</option>
+                  </select>
+                </div>
+                <div class="wf-filter-actions">
+                  <button type="button" class="wf-filter-clear-all" aria-label="Clear all filters" data-role="filter-clear-all" data-focus-key="workflow-filter:clear-all">Clear all filters</button>
+                </div>
+              </div>
+              <div class="wf-filter-active">
+                <h4 class="wf-filters-subheading">Active filters</h4>
+                <ul class="wf-filter-chips" data-role="filter-chips" aria-label="Active workflow filters">
+                  <li class="wf-filter-chip-empty" data-role="no-active-filters">No filters active.</li>
+                </ul>
+              </div>
+              <div class="wf-filter-results" id="a11y-filter-results" data-role="filter-results" aria-describedby="a11y-filter-empty">
+                <p class="wf-filter-counts" data-role="filter-counts">300 tasks</p>
+                <p class="wf-filter-summary" data-role="filter-summary">Showing all 300 tasks.</p>
+                <p class="wf-filter-empty" id="a11y-filter-empty" data-role="filter-empty-state" role="note" hidden>No tasks match the active filters.</p>
+              </div>
+              <div class="visually-hidden wf-filter-live" role="status" aria-live="polite" aria-atomic="true" data-role="filter-live-region" id="a11y-filter-live"></div>
+            </section>
+
+            <section class="wf-reviews-section" aria-labelledby="a11y-reviews-heading" data-role="workflow-reviews-section">
+              <h3 id="a11y-reviews-heading" class="wf-section-heading">Review gates and findings (derived)</h3>
+              <p class="wf-review-summary">Derived review-gate summary; authoritative gate enforcement remains in orchestration/orchctl.py.</p>
+              <ul class="wf-review-list" aria-label="Recorded reviews and findings" data-role="workflow-review-list">
+                <li class="wf-review-item" data-role="workflow-review-item">
+                  <p class="wf-review-title">RV-001 · execution · ux-ui · PASS</p>
+                  <p class="wf-review-summary">Review summaries and finding descriptions render as inert text through text nodes, never markup.</p>
+                  <ul class="wf-finding-list" data-role="workflow-finding-list">
+                    <li class="wf-finding-item" data-role="workflow-finding">
+                      <p class="wf-finding-title">F-001 · Low · OPEN</p>
+                      <p class="wf-finding-component">Component: T-063</p>
+                      <p class="wf-finding-description">Malicious payload sample: &lt;script&gt;alert("xss")&lt;/script&gt; &lt;img src=x onerror&#61;"alert(1)"&gt; &lt;iframe src="javascript:alert(1)"&gt;&lt;/iframe&gt; javascript:alert(1) data:text/html,&lt;script&gt;alert(2)&lt;/script&gt; vbscript:msgbox(1) file:///etc/passwd &lt;a href="javascript:alert(3)" onclick&#61;"alert(4)"&gt;link&lt;/a&gt;</p>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </section>
+
+            <section class="wf-table-section" aria-labelledby="a11y-table-heading" data-role="workflow-table-section">
+              <h3 id="a11y-table-heading" class="wf-section-heading">Accessible task and wave tables</h3>
+              <p class="wf-section-note" id="a11y-table-help" data-role="workflow-table-help">The task table mirrors the filtered graph. Rows are keyboard operable with Arrow keys, Home, End, Enter and Space; activating a row selects the task and opens the read-only detail drawer.</p>
+              <div class="wf-table-host" data-role="workflow-table-host" tabindex="-1">
+                <div class="wf-table-wrap" role="region" aria-label="Scrollable accessible task table" tabindex="0" data-role="workflow-task-table-wrap">
+                  <table class="wf-table wf-task-table wf-table-focus-target" id="workflow-task-table" role="grid" data-role="workflow-task-table" data-skip-target="true" data-focus-key="workflow:table-target" data-total-rows="2" tabindex="-1" aria-describedby="a11y-table-help" aria-rowcount="3" aria-colcount="6">
+                    <caption class="wf-table-caption" id="a11y-table-caption">Accessible task table: 2 tasks synchronized with the graph filters and selection.</caption>
+                    <thead>
+                      <tr role="row">
+                        <th class="wf-th" scope="col" role="columnheader">Task id</th>
+                        <th class="wf-th" scope="col" role="columnheader">Title</th>
+                        <th class="wf-th" scope="col" role="columnheader">Status</th>
+                        <th class="wf-th" scope="col" role="columnheader">Freshness (state, reason, last evidence)</th>
+                        <th class="wf-th" scope="col" role="columnheader">Review gate</th>
+                        <th class="wf-th" scope="col" role="columnheader">Dependencies (edges)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="wf-table-row tone-in_progress" role="row" tabindex="0" aria-selected="false" data-role="workflow-task-row" data-task-id="T-287" data-wave="W20" data-status="IN_PROGRESS" data-freshness-state="ACTIVE" data-gate-status="PENDING" data-selected="false" data-focus-key="workflow:table-row:T-287">
+                        <th class="wf-cell wf-cell-id" scope="row" role="rowheader">T-287</th>
+                        <td class="wf-cell wf-cell-title" role="gridcell">Fixture task T-287</td>
+                        <td class="wf-cell wf-cell-status" role="gridcell">
+                          <span class="status-badge wf-badge tone-active" role="img" aria-label="In progress: Task status is In progress."><span class="status-icon" aria-hidden="true">◐</span> <span class="status-label">In progress</span></span>
+                        </td>
+                        <td class="wf-cell wf-cell-freshness" role="gridcell" data-field="freshness" data-freshness-state="ACTIVE" data-freshness-reason="fresh_evidence_within_active_ttl" data-last-evidence="2026-12-30T12:04:52+00:00">
+                          <div class="wf-cell-stack" data-role="cell-stack">
+                            <span class="status-badge tone-active" role="img" aria-label="Freshness ACTIVE: Fresh corroborating evidence within the active time window. Reason: Fresh evidence within the active time window. Last evidence: 2026-12-30 12:04:52 UTC."><span class="status-icon" aria-hidden="true">●</span> <span class="status-label">Active (fresh evidence)</span></span>
+                            <span class="freshness-reason">Reason: Fresh evidence within the active time window. (fresh_evidence_within_active_ttl)</span>
+                            <span class="freshness-evidence">Last evidence: 2026-12-30 12:04:52 UTC</span>
+                            <span class="freshness-limitation" data-limitation="active-not-liveness">ACTIVE means fresh evidence within the active time window, not proven process liveness. IN_PROGRESS alone never implies ACTIVE.</span>
+                          </div>
+                        </td>
+                        <td class="wf-cell wf-cell-gate" role="gridcell" data-field="review_gate" data-gate-status="PENDING">
+                          <div class="wf-cell-stack" data-role="cell-stack">
+                            <span class="status-badge tone-pending" role="img" aria-label="Gate pending: Required review dimensions are not yet complete."><span class="status-icon" aria-hidden="true">◷</span> <span class="status-label">Gate pending</span></span>
+                            <span class="wf-gate-details">Required: code, testing, security · Missing: code, testing, security · Failed: none · Effective open blocking findings: 0</span>
+                          </div>
+                        </td>
+                        <td class="wf-cell wf-cell-dependencies" role="gridcell">Depends on: T-286 · Dependents: T-288</td>
+                      </tr>
+                      <tr class="wf-table-row tone-completed" role="row" tabindex="-1" aria-selected="false" data-role="workflow-task-row" data-task-id="T-001" data-wave="W1" data-status="COMPLETED" data-freshness-state="COMPLETED" data-gate-status="PASS" data-selected="false" data-focus-key="workflow:table-row:T-001">
+                        <th class="wf-cell wf-cell-id" scope="row" role="rowheader">T-001</th>
+                        <td class="wf-cell wf-cell-title" role="gridcell">Fixture task T-001</td>
+                        <td class="wf-cell wf-cell-status" role="gridcell">
+                          <span class="status-badge wf-badge tone-completed" role="img" aria-label="Completed: Task status is Completed."><span class="status-icon" aria-hidden="true">✓</span> <span class="status-label">Completed</span></span>
+                        </td>
+                        <td class="wf-cell wf-cell-freshness" role="gridcell" data-field="freshness" data-freshness-state="COMPLETED" data-freshness-reason="task_completed_no_pending_gate" data-last-evidence="2026-12-30T12:01:02+00:00">
+                          <div class="wf-cell-stack" data-role="cell-stack">
+                            <span class="status-badge tone-completed" role="img" aria-label="Freshness COMPLETED: Completed with no pending review gate."><span class="status-icon" aria-hidden="true">✓</span> <span class="status-label">Completed</span></span>
+                            <span class="freshness-reason">Reason: Task is completed with no pending review gate. (task_completed_no_pending_gate)</span>
+                            <span class="freshness-evidence">Last evidence: 2026-12-30 12:01:02 UTC</span>
+                            <span class="freshness-limitation" data-limitation="active-not-liveness">ACTIVE means fresh evidence within the active time window, not proven process liveness. IN_PROGRESS alone never implies ACTIVE.</span>
+                          </div>
+                        </td>
+                        <td class="wf-cell wf-cell-gate" role="gridcell" data-field="review_gate" data-gate-status="PASS">
+                          <div class="wf-cell-stack" data-role="cell-stack">
+                            <span class="status-badge tone-pass" role="img" aria-label="Gate passed: All required review dimensions passed with no effective open blocking findings."><span class="status-icon" aria-hidden="true">✓</span> <span class="status-label">Gate passed</span></span>
+                            <span class="wf-gate-details">Required: code, testing, security · Missing: none · Failed: none · Effective open blocking findings: 0</span>
+                          </div>
+                        </td>
+                        <td class="wf-cell wf-cell-dependencies" role="gridcell">Depends on: none · Dependents: T-002, T-016</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="wf-table-pager wf-header-actions" data-role="workflow-task-table-pager" data-pager="task-table">
+                  <button type="button" class="wf-control wf-table-page-prev" data-role="task-table-page-prev" aria-label="Previous task page" aria-disabled="true" disabled>Previous page</button>
+                  <p class="wf-table-range" data-role="task-table-range" role="status" aria-live="polite" aria-atomic="true">Showing tasks 1-2 of 2 (page 1 of 1)</p>
+                  <button type="button" class="wf-control wf-table-page-next" data-role="task-table-page-next" aria-label="Next task page" aria-disabled="true" disabled>Next page</button>
+                </div>
+                <div class="wf-table-limitations" data-role="workflow-table-limitations">
+                  <p class="wf-limitation freshness-limitation" data-limitation="active-not-liveness">ACTIVE means fresh evidence within the active time window, not proven process liveness. IN_PROGRESS alone never implies ACTIVE.</p>
+                  <p class="wf-limitation wf-verified-limitation" data-limitation="verified-dispatch">VERIFIED means OpenCode dispatch/runtime metadata matched the lock, not provider-side attestation.</p>
+                  <p class="wf-limitation wf-derived-limitation" data-limitation="derived-authority">Derived view; authoritative lifecycle and gate enforcement remain in orchestration/orchctl.py.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="wf-reviews-section" aria-labelledby="a11y-drawer-heading">
+              <h3 id="a11y-drawer-heading" class="wf-section-heading">Task detail drawer (dialog markup demo)</h3>
+              <p class="wf-section-note">The real task drawer is a modal dialog: role dialog, aria-modal true, labelled by its title, described by its instructions, focus moved to Close, background made inert/aria-hidden, Tab/Shift+Tab contained, Escape/Close returns focus to the originating node or table row. The example below is hidden; open it from the real workflow view or the shared Node/browser cases.</p>
+              <section class="wf-drawer wf-drawer-dialog" role="dialog" aria-modal="true" aria-labelledby="a11y-drawer-title" aria-describedby="a11y-drawer-description" tabindex="-1" hidden data-role="task-drawer" data-drawer-open="false" data-drawer-state="closed">
+                <header class="wf-drawer-header" data-role="drawer-header">
+                  <h4 class="wf-drawer-title" id="a11y-drawer-title" data-role="drawer-title">Task details</h4>
+                  <button type="button" class="wf-drawer-close" aria-label="Close task details" title="Close task details" data-role="drawer-close" data-drawer-initial-focus="true">Close</button>
+                </header>
+                <p class="wf-drawer-description" id="a11y-drawer-description" data-role="drawer-description">Read-only task details. Press Escape or use Close to return to the selected workflow task.</p>
+                <div class="wf-drawer-body" data-role="drawer-body">
+                  <div class="wf-drawer-loading" data-role="drawer-loading" role="status" aria-live="polite" aria-atomic="true"><p>Loading task T-287...</p></div>
+                  <div class="wf-drawer-error" data-role="drawer-error" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1"><p>Task details could not be loaded. Use Retry to attempt the read again, or close the panel.</p><button type="button" class="wf-drawer-retry" aria-label="Retry loading task details" data-role="drawer-retry">Retry</button></div>
+                  <div class="freshness-surface wf-drawer-freshness tone-active" data-role="drawer-freshness" data-freshness-state="ACTIVE">
+                    <span class="status-badge tone-active" role="img" aria-label="Freshness ACTIVE: Fresh corroborating evidence within the active time window."><span class="status-icon" aria-hidden="true">●</span> <span class="status-label">Active (fresh evidence)</span></span>
+                    <p class="freshness-reason" data-role="drawer-freshness-reason">Reason: Fresh evidence within the active time window. (fresh_evidence_within_active_ttl)</p>
+                    <p class="freshness-evidence" data-role="drawer-freshness-evidence">Last evidence: 2026-12-30 12:04:52 UTC</p>
+                    <p class="freshness-limitation" data-role="drawer-freshness-limitation">ACTIVE means fresh evidence within the active time window, not proven process liveness. IN_PROGRESS alone never implies ACTIVE.</p>
+                  </div>
+                </div>
+              </section>
+            </section>
+
+            <section class="wf-legend-section" aria-labelledby="a11y-documents-heading">
+              <h3 id="a11y-documents-heading" class="wf-section-heading">Documents reader (keyboard demo)</h3>
+              <p class="wf-section-note">Select a document, then read the labelled content region. Reader content headings start at h4 and stay monotonic (maximum h6); derived Markdown is never authoritative.</p>
+              <p class="wf-limitation" data-limitation="derived-document">Derived Markdown view generated by orchctl; canonical state.json and structured endpoints remain authoritative.</p>
+              <h4 id="a11y-document-heading">IDEA.md</h4>
+              <p class="wf-section-note" data-role="document-content-label">Document content</p>
+              <div class="vc-document-content" role="region" aria-labelledby="a11y-document-heading" tabindex="0" data-role="document-content">
+                <p>Read-only Markdown content renders through safe text nodes; raw HTML is shown as inert text and dangerous URL schemes are not linked.</p>
+              </div>
+            </section>
+
+            <section class="wf-legend-section" aria-labelledby="a11y-reflow-heading">
+              <h3 id="a11y-reflow-heading" class="wf-section-heading">320px / 200% reflow checklist</h3>
+              <ul class="wf-legend-list">
+                <li>320px CSS width: no page-level horizontal scrolling; header, tabs, filters, graph, toolbar, legend, reviews, table wrapper and drawer content wrap inside the viewport.</li>
+                <li>200% zoom (640 CSS px at DPR 2): layouts remain usable; content and controls are not clipped or removed.</li>
+                <li>Internal horizontal scrolling is confined to the labelled task/wave table wrappers and code blocks, not the page.</li>
+                <li>All visible native controls and table/list targets are at least 24 CSS px in both dimensions; focus-visible outlines are 3px solid var(--color-focus).</li>
+                <li>prefers-reduced-motion: reduce disables transitions/animations and viewport animation metadata reports zero duration.</li>
+              </ul>
+            </section>
+
+            <section class="wf-reviews-section" aria-labelledby="a11y-malicious-heading">
+              <h3 id="a11y-malicious-heading" class="wf-section-heading">Malicious payload render inertness</h3>
+              <p class="wf-section-note">All state-provided strings render through text nodes. The literal sample below is HTML-escaped in this document and contains no live script, iframe, image, event-handler attribute, dangerous href or external resource.</p>
+              <pre class="wf-drawer-test-output" data-role="malicious-payload-sample">&lt;script&gt;alert("xss")&lt;/script&gt; &lt;img src=x onerror&#61;"alert(1)"&gt; &lt;iframe src="javascript:alert(1)"&gt;&lt;/iframe&gt; javascript:alert(1) data:text/html,&lt;script&gt;alert(2)&lt;/script&gt; vbscript:msgbox(1) file:///etc/passwd &lt;a href="javascript:alert(3)" onclick&#61;"alert(4)"&gt;link&lt;/a&gt;</pre>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <p class="limitation-note">Read-only local observability. Derived views are not authoritative; orchestration/orchctl.py remains the sole state writer. Freshness is evidence-age based, not proven process liveness. ACTIVE means fresh evidence within the active time window, not proven process liveness. IN_PROGRESS alone never implies ACTIVE. VERIFIED means OpenCode dispatch/runtime metadata matched the lock, not provider-side attestation. Wave lanes show dependency order and grouping; they are not proof of parallel execution. Ownership mode serializes shared-tree writers; only one shared-tree writer is active at a time. No lifecycle or mutation controls exist in this dashboard.</p>
+      <section class="status-legend-section" aria-labelledby="a11y-legend-heading">
+        <h2 id="a11y-legend-heading">Status legend</h2>
+        <div class="legend-group" data-legend-group="freshness">
+          <h3 class="legend-heading">Freshness states (evidence-age based, not live liveness)</h3>
+          <ul class="legend-items">
+            <li class="legend-item tone-active" data-tone="active" data-legend-key="ACTIVE" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">●</span><span class="legend-label">Active (fresh evidence)</span> — <span class="legend-desc">Fresh corroborating evidence within the active time window.</span></li>
+            <li class="legend-item tone-waiting" data-tone="waiting" data-legend-key="WAITING" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">◷</span><span class="legend-label">Waiting</span> — <span class="legend-desc">Waiting on pending work, dependencies or human approval.</span></li>
+            <li class="legend-item tone-idle" data-tone="idle" data-legend-key="IDLE" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">○</span><span class="legend-label">Idle</span> — <span class="legend-desc">No current assignment or evidence older than the active window.</span></li>
+            <li class="legend-item tone-completed" data-tone="completed" data-legend-key="COMPLETED" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">✓</span><span class="legend-label">Completed</span> — <span class="legend-desc">Completed with no pending review gate.</span></li>
+            <li class="legend-item tone-failed" data-tone="failed" data-legend-key="FAILED" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">✕</span><span class="legend-label">Failed</span> — <span class="legend-desc">Task failed.</span></li>
+            <li class="legend-item tone-blocked" data-tone="blocked" data-legend-key="BLOCKED" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">■</span><span class="legend-label">Blocked</span> — <span class="legend-desc">Blocked by status, model mismatch or an open violation.</span></li>
+            <li class="legend-item tone-reviewing" data-tone="reviewing" data-legend-key="REVIEWING" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">◎</span><span class="legend-label">Reviewing</span> — <span class="legend-desc">In review or awaiting required review gates.</span></li>
+            <li class="legend-item tone-stale" data-tone="stale" data-legend-key="STALE" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">◔</span><span class="legend-label">Stale</span> — <span class="legend-desc">Evidence is older than the stale time window.</span></li>
+            <li class="legend-item tone-unknown" data-tone="unknown" data-legend-key="UNKNOWN" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">?</span><span class="legend-label">Unknown</span> — <span class="legend-desc">State cannot be interpreted or evidence is missing.</span></li>
+          </ul>
+        </div>
+      </section>
+    </footer>
+  </div>
+
+  <noscript>
+    <p>This harness requires JavaScript modules; no inline scripts or external resources are used.</p>
+  </noscript>
+
+  <script type="module" src="/frontend/testkit.mjs"></script>
+</body>
+</html>

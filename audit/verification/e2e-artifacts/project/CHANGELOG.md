@@ -1,0 +1,53 @@
+# Changelog
+
+- `2026-12-29T21:53:07+00:00` **project_initialized** — idea_chars=95
+- `2026-12-29T21:54:30+00:00` **discovery_completed** — functional=5, non_functional=5, source=.autonomous/projects/20261229-build-a-tiny-standalone-command/PLANNING/discovery.json
+- `2026-12-29T21:54:37+00:00` **decision_recorded** — decision=ADR-001, title=Minimal stdlib JSON CLI architecture, status=ACCEPTED
+- `2026-12-29T21:58:37+00:00` **plan_imported** — version=1, replan=False, tasks=1, waves=1
+- `2026-12-29T22:01:12+00:00` **review_added** — review=RV-001, phase=planning, dimension=performance, reviewer=plan-performance-reviewer, verdict=PASS, findings=1
+- `2026-12-29T22:01:16+00:00` **review_added** — review=RV-002, phase=planning, dimension=ux-ui, reviewer=plan-ux-reviewer, verdict=FAIL, findings=3
+- `2026-12-29T22:01:35+00:00` **review_added** — review=RV-003, phase=planning, dimension=maintainability, reviewer=plan-maintainability-reviewer, verdict=FAIL, findings=3
+- `2026-12-29T22:01:40+00:00` **review_added** — review=RV-004, phase=planning, dimension=feasibility, reviewer=plan-feasibility-reviewer, verdict=PASS, findings=4
+- `2026-12-29T22:01:40+00:00` **review_added** — review=RV-005, phase=planning, dimension=execution-parallelism, reviewer=plan-execution-reviewer, verdict=PASS, findings=1
+- `2026-12-29T22:01:42+00:00` **review_added** — review=RV-006, phase=planning, dimension=security, reviewer=plan-security-reviewer, verdict=PASS, findings=2
+- `2026-12-29T22:02:30+00:00` **review_added** — review=RV-007, phase=planning, dimension=architecture, reviewer=plan-architecture-reviewer, verdict=PASS, findings=2
+- `2026-12-29T22:03:06+00:00` **review_added** — review=RV-008, phase=planning, dimension=testing, reviewer=plan-testing-reviewer, verdict=FAIL, findings=5
+- `2026-12-29T22:03:16+00:00` **decision_recorded** — decision=ADR-002, title=README documentation deferred out of scope for minimal note tool delivery, status=ACCEPTED
+- `2026-12-29T22:03:19+00:00` **plan_rejected** — reason=Planning review round 1 (plan v1) FAILED: ux-ui Mid F-002 (non-integer/malformed delete id unhandled), maintainability Mid F-005 (README scope inconsistency vs discovery), testing Mid F-017 (NFR-005 has no specified performance test) and Mid F-018 (R-003 claims unwritable-path test not enumerated). Plus Low advisories: risk register schema field names/owners, test import/invocation convention under unittest discover, ~/.notes.json default-path test, JSON shape validation, file permission claim, add success echoing id, no-args help exit semantics. Revise plan to v2., version=1, round=1
+- `2026-12-29T22:09:50+00:00` **plan_imported** — version=2, replan=True, tasks=1, waves=1
+- `2026-12-29T22:14:11+00:00` **review_added** — review=RV-009, phase=planning, dimension=architecture, reviewer=plan-architecture-reviewer, verdict=PASS, findings=2
+- `2026-12-29T22:14:11+00:00` **review_added** — review=RV-010, phase=planning, dimension=feasibility, reviewer=plan-feasibility-reviewer, verdict=PASS, findings=2
+- `2026-12-29T22:14:11+00:00` **review_added** — review=RV-011, phase=planning, dimension=performance, reviewer=plan-performance-reviewer, verdict=PASS, findings=1
+- `2026-12-29T22:14:12+00:00` **review_added** — review=RV-012, phase=planning, dimension=execution-parallelism, reviewer=plan-execution-reviewer, verdict=PASS, findings=1
+- `2026-12-29T22:14:12+00:00` **review_added** — review=RV-013, phase=planning, dimension=security, reviewer=plan-security-reviewer, verdict=PASS, findings=1
+- `2026-12-29T22:14:12+00:00` **review_added** — review=RV-014, phase=planning, dimension=maintainability, reviewer=plan-maintainability-reviewer, verdict=FAIL, findings=2
+- `2026-12-29T22:14:12+00:00` **review_added** — review=RV-015, phase=planning, dimension=ux-ui, reviewer=plan-ux-reviewer, verdict=PASS, findings=2
+- `2026-12-29T22:14:12+00:00` **review_added** — review=RV-016, phase=planning, dimension=testing, reviewer=plan-testing-reviewer, verdict=PASS, findings=2
+- `2026-12-29T22:14:16+00:00` **decision_recorded** — decision=ADR-003, title=Supersede discovery-generated README references; keep task inputs authoritative, status=ACCEPTED
+- `2026-12-29T22:14:21+00:00` **plan_rejected** — reason=Plan v2 round 2: 7 of 8 planning dimensions PASS (architecture RV-009, feasibility RV-010, performance RV-011, execution-parallelism RV-012, security RV-013, ux-ui RV-015, testing RV-016), but maintainability RV-014 FAILED on blocking Mid F-029: REQUIREMENTS.md/ASSUMPTIONS.md (regenerated from discovery.json) still promise a README and remained declared T-001 inputs. ADR-002 already defers README; ADR-003 now records that the discovery-generated views are historical/superseded and that T-001 inputs must be the approved plan + ADRs. Plan v3 must remove REQUIREMENTS.md/ASSUMPTIONS.md from T-001 inputs, cite ADR-002/ADR-003 as superseding, pin a single temp-file recipe (F-030 Low), and fold the remaining v2 Low advisories (in-process timing seed, ENOENT vs other OSError distinction, whitespace-only blank input, --help quoted add example, duplicate-id shape rule, helper contract assertions)., version=2, round=2
+- `2026-12-29T22:21:29+00:00` **plan_imported** — version=3, replan=True, tasks=1, waves=1
+- `2026-12-29T22:24:47+00:00` **review_added** — review=RV-017, phase=planning, dimension=execution-parallelism, reviewer=plan-execution-reviewer, verdict=PASS, findings=1
+- `2026-12-29T22:24:47+00:00` **review_added** — review=RV-018, phase=planning, dimension=performance, reviewer=plan-performance-reviewer, verdict=PASS, findings=1
+- `2026-12-29T22:24:47+00:00` **review_added** — review=RV-019, phase=planning, dimension=security, reviewer=plan-security-reviewer, verdict=PASS, findings=2
+- `2026-12-29T22:24:47+00:00` **review_added** — review=RV-020, phase=planning, dimension=ux-ui, reviewer=plan-ux-reviewer, verdict=PASS, findings=2
+- `2026-12-29T22:30:38+00:00` **review_added** — review=RV-021, phase=planning, dimension=architecture, reviewer=plan-architecture-reviewer, verdict=PASS, findings=4
+- `2026-12-29T22:30:38+00:00` **review_added** — review=RV-022, phase=planning, dimension=feasibility, reviewer=plan-feasibility-reviewer, verdict=PASS, findings=3
+- `2026-12-29T22:30:39+00:00` **review_added** — review=RV-023, phase=planning, dimension=testing, reviewer=plan-testing-reviewer, verdict=PASS, findings=4
+- `2026-12-29T22:30:39+00:00` **review_added** — review=RV-024, phase=planning, dimension=maintainability, reviewer=plan-maintainability-reviewer, verdict=PASS, findings=3
+- `2026-12-29T22:30:51+00:00` **finding_resolved** — finding=F-002, evidence=REVIEWS/planning/ux-ui-review-v3.json (RV-020 PASS: non-integer delete id pinned via argparse type=int); REVIEWS/planning/testing-review-v3.json (RV-023 PASS: malformed/non-integer/unknown delete id and blank/whitespace cases enumerated); plan-v3.json:9,29-30,188,193
+- `2026-12-29T22:30:51+00:00` **finding_resolved** — finding=F-005, evidence=REVIEWS/planning/maintainability-review-v3.json (RV-024 PASS: F-005/F-029 genuinely resolved via ADR-002/ADR-003); REVIEWS/planning/architecture-review-v3.json (RV-021 PASS: F-029 resolved); plan-v3.json:113-128,150-157,250; DECISIONS/ADR-002-readme-documentation-deferred-out-of-sco.md; DECISIONS/ADR-003-supersede-discovery-generated-readme-ref.md
+- `2026-12-29T22:30:51+00:00` **finding_resolved** — finding=F-017, evidence=REVIEWS/planning/testing-review-v3.json (RV-023 PASS: NFR-005 timing case enumerated and runnable under python3 -m unittest discover -s tests -v); REVIEWS/planning/performance-review-v3.json (RV-018 PASS: seeding pinned in-process, perf_counter <1.0s budget, deterministic); plan-v3.json:25,148,197,248,251-254,330
+- `2026-12-29T22:30:51+00:00` **finding_resolved** — finding=F-018, evidence=REVIEWS/planning/testing-review-v3.json (RV-023 PASS: missing-file vs unwritable-path and write-failure handling enumerated and resolved); REVIEWS/planning/feasibility-review-v3.json (RV-022 PASS); plan-v3.json:25,148,194,300
+- `2026-12-29T22:30:51+00:00` **finding_resolved** — finding=F-029, evidence=REVIEWS/planning/maintainability-review-v3.json (RV-024 PASS: F-029 single-source-of-truth resolution confirmed, including orchctl regeneration mechanism); REVIEWS/planning/architecture-review-v3.json (RV-021 PASS: F-029 resolved); plan-v3.json:121-128,150-157; DECISIONS/ADR-003-supersede-discovery-generated-readme-ref.md
+- `2026-12-29T22:30:54+00:00` **plan_approved** — version=3
+- `2026-12-29T22:30:58+00:00` **wave_started** — wave=W1, generation=1
+- `2026-12-29T22:30:59+00:00` **task_assigned** — task=T-001, agent=backend-engineer, model=opencode-go/deepseek-v4.1-flash, attempt=1, override=False
+- `2026-12-29T22:31:14+00:00` **task_session_recorded** — task=T-001, session_id=ses_<redacted>
+- `2026-12-29T22:33:24+00:00` **task_completed** — task=T-001, files=2, tests=2, test_evidence=self_reported_requires_independent_testing_review
+- `2026-12-30T08:13:44+00:00` **review_added** — review=RV-025, phase=execution, dimension=code, reviewer=code-reviewer, verdict=PASS, findings=1, wave=W1
+- `2026-12-30T08:13:46+00:00` **review_added** — review=RV-026, phase=execution, dimension=testing, reviewer=testing-reviewer, verdict=PASS, findings=1, wave=W1
+- `2026-12-30T08:13:48+00:00` **review_added** — review=RV-027, phase=execution, dimension=security, reviewer=security-reviewer, verdict=PASS, findings=2, wave=W1
+- `2026-12-30T08:13:50+00:00` **wave_accepted** — wave=W1, generation=1
+- `2026-12-30T08:13:51+00:00` **final_review_started** — round=1
+- `2026-12-30T08:17:17+00:00` **review_added** — review=RV-028, phase=final, dimension=user_acceptance, reviewer=acceptance-reviewer, verdict=PASS, findings=6
+- `2026-12-30T08:17:21+00:00` **project_accepted** — summary=Delivered a standard-library-only Python notes CLI (demo_app/notes.py) with add/list/delete, monotonic integer ids, shape-validated JSON load (missing-file vs other-OSError, int-not-bool ids, unique ids), atomic 0600 mkstemp+os.fdopen+os.replace persistence with temp cleanup, and NOTES_FILE/~/.notes.json path resolution, plus a 29-case unittest suite (tests/test_notes.py). W1 accepted; code/testing/security execution reviews PASS (RV-025/026/027); independent final user-acceptance review PASS (RV-028); only Low advisory findings remain. ADR-002 defers a standalone README in favor of argparse --help + inline docs.

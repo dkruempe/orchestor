@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase 3 Workflow Performance Harness</title>
+</head>
+<body data-perf-harness="workflow">
+  <header>
+    <h1>Phase 3 Workflow Performance Harness</h1>
+    <p>
+      Self-asserting read-only browser harness served only through the restricted
+      allowlist harness (<code>dashboard/tests/frontend/run_browser_harness.py</code>).
+      It loads the canonical 300-task/20-wave fixture through the public
+      <code>/frontend/fixture_loader.mjs</code> module and imports the real
+      <code>/static/js/dag-render.mjs</code> integrated render path
+      (<code>renderIntegratedWorkflow</code>/<code>renderWorkflowGraph</code>) and
+      <code>/static/js/dag-layout.mjs</code> pure layout.
+    </p>
+    <p>
+      Measurements use <code>performance.now()</code> with documented warmup
+      (layout 1 warmup; expanded render mode 0 warmup as the first mode, collapsed
+      and progressive modes 1 warmup each by the shared <code>measure_layout.mjs</code>
+      harness) and 20 measured samples per layout/render mode. Results report layout
+      milliseconds, integrated DOM/SVG render milliseconds, DOM element counts and
+      render modes (expanded, collapsed and progressive), plus an explicit PASS/FAIL
+      summary against the <code>layout &lt; 150 ms</code>,
+      <code>integrated render &lt; 3000 ms</code> and graph DOM
+      <code>&lt;= 1200</code> budgets. The page is also exercised headlessly in
+      preinstalled Chromium by <code>test_performance.py</code> (stdlib CDP). No
+      external resources, no network requests beyond the same-origin fixture route,
+      and no mutation controls are used.
+    </p>
+  </header>
+
+  <main id="perf-main" aria-labelledby="perf-heading">
+    <h2 id="perf-heading">Workflow Performance Results</h2>
+    <p role="status" aria-live="polite" id="perf-status">Running layout and integrated render measurements...</p>
+    <p id="perf-summary" data-perf-summary="pending">Pending</p>
+    <div id="perf-results" data-role="perf-results"></div>
+  </main>
+
+  <noscript>
+    <p>This harness requires JavaScript modules; no inline scripts are used.</p>
+  </noscript>
+
+  <script type="module" src="/frontend/measure_layout.mjs"></script>
+</body>
+</html>

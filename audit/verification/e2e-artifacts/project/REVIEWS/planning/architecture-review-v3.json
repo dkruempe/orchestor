@@ -1,0 +1,44 @@
+{
+  "reviewer": "plan-architecture-reviewer",
+  "dimension": "architecture",
+  "verdict": "PASS",
+  "summary": "Plan v3 is architecturally coherent and traceable. The target remains a deliberately minimal, single-module, stdlib-only CLI (demo_app/notes.py) with function-level separation of four concerns (cli-dispatch, path-resolver, json-store, note-ops) and a clean unidirectional dependency flow: cli-dispatch -> note-ops (pure CRUD, no filesystem access) and cli-dispatch -> json-store (load/save, no argv parsing), with json-store, note-ops, and path-resolver independent of each other. The on-disk schema (JSON array of {id:int not bool, text:str} with unique ids), NOTES_FILE override with ~/.notes.json default, monotonic max(id,default=0)+1 id scheme, and same-directory mkstemp + os.fdopen + os.replace atomic write (0600, no group/other bits) are concretely specified; the atomic-write recipe is now pinned to exactly one mechanism (tempfile.mkstemp + os.fdopen + os.replace), removing the prior mkstemp/NamedTemporaryFile ambiguity (F-030) and resolving the prior architecture findings F-015 (non-integer delete id pinned via argparse type=int) and F-016 (permission-preservation claim corrected) and F-022 (duplicate-id shape validation now enforced with a matching test). owned_paths are narrowed to the two concrete files (demo_app/notes.py, tests/test_notes.py), resolving F-012; the test import convention (REPO_ROOT = Path(__file__).resolve().parents[1], sys.path insertion, namespace-package import of demo_app.notes with no __init__.py, subprocess invocation) is explicit. All 14 requirement IDs are covered by T-001; W1 review_gates (code/testing/security) match config.json wave_required_review_dimensions; the DAG is a single acyclic wave/task with no parallelism hazard. The previously blocking Mid finding F-029 (README/Q-002 single-source-of-truth contradiction) is now addressed by ADR-003 (ACCEPTED, indexed in DECISIONS.md), which explicitly records REQUIREMENTS.md/ASSUMPTIONS.md/discovery.json as historical discovery artifacts superseded for implementation by ADR-002/ADR-003, and removes them as authoritative task inputs (T-001 inputs now list PLAN.md, plan-v3.json, ADR-001..003, and discovery.json only as a historical requirement-ID source). No Blocker/High/Mid findings. Four Low advisory findings remain (missing-parent-directory vs missing-file load ambiguity, a residual docstring-vs-comment wording drift between ADR-002 and the plan, an unspecified fd-close on the save_notes exception path, and an overstated id 'never reuses' claim in R-004); none undermine architectural coherence.",
+  "findings": [
+    {
+      "severity": "Low",
+      "category": "data-flow/interface-completeness",
+      "description": "load_notes distinguishes a 'genuinely missing file' (FileNotFoundError/ENOENT -> empty store) from 'any other OSError' -> handled error path, but FileNotFoundError (ENOENT) is raised both when the target file is absent AND when an ancestor directory of the path is absent. The plan does not specify a parent-directory existence check, and its only invalid-path test cases are 'parent is a regular file' and 'a directory used as the NOTES_FILE path' (which raise NotADirectoryError/IsADirectoryError, not FileNotFoundError). Consequently a NOTES_FILE pointing into a non-existent directory (e.g. NOTES_FILE=/home/u/.nonexistent/notes.json) would make 'list' silently return the empty store with exit 0, while a subsequent 'add' fails on the write path (mkstemp in the missing directory), producing an inconsistent load/error contract for the distinction the plan explicitly claims to make.",
+      "evidence": "PLANNING/plan-v3.json:17 (json-store 'genuinely missing file (FileNotFoundError/ENOENT) yields an empty store'), :32 (interfaces Load behavior), :42 (load/error flow), :194 (acceptance criterion 12 'returns an empty store only for a genuinely missing file'); ARCHITECTURE.md:13,:22",
+      "component": "json-store / load_notes (demo_app/notes.py)",
+      "fix": "Specify whether a missing parent directory is treated as an empty store (first-run) or as an error, and if it is to be distinguished, state the mechanism (e.g. an explicit os.path.isdir/target.parent.exists() check before opening) plus a corresponding test case for a NOTES_FILE whose parent directory does not exist.",
+      "acceptance": "The load-behavior contract and T-001 acceptance/test list name the missing-parent case explicitly and pin its expected result (empty store or handled error) so the 'missing file vs invalid path' distinction is deterministic."
+    },
+    {
+      "severity": "Low",
+      "category": "docs/decision-consistency",
+      "description": "Residual wording drift on the documentation surface (prior finding F-023): ADR-002 states user-facing usage is 'argparse --help/usage text and inline docstrings in demo_app/notes.py', while plan-v3 decision 7 and quality_strategy.documentation say 'inline docstrings and comments'. The plan and ADR no longer contradict on whether docstrings exist, but they still use different wording for the documentation surface. Purely advisory; no architectural impact.",
+      "evidence": "DECISIONS/ADR-002-readme-documentation-deferred-out-of-sco.md:12 ('inline docstrings') vs PLANNING/plan-v3.json:113 (decision title 'plus inline docstrings and comments') and :250 (quality_strategy.documentation 'inline docstrings and comments')",
+      "component": "documentation surface (architecture.decisions / quality_strategy.documentation)",
+      "fix": "Optionally align ADR-002 so it states 'argparse --help/usage text and inline docstrings and comments', or leave as recorded historical wording; the deferred-README decision is unaffected.",
+      "acceptance": "ADR-002 and the plan use consistent phrasing for the documentation surface (or the drift is explicitly recorded as intentional)."
+    },
+    {
+      "severity": "Low",
+      "category": "interface/contract-precision",
+      "description": "The pinned save_notes recipe specifies 'write the JSON, flush and close, then os.replace(tmp_path, target); on any exception the temp file is unlinked if it still exists before re-raising'. It does not state that the file object/fd from os.fdopen(fd,...) is explicitly closed on the failure path when an exception occurs during write or flush (before the normal close). On POSIX the unlink still succeeds (with a leaked open fd); on Windows the unlink can fail on an open file. The 'no leftover temp files' acceptance criterion catches leftover files but not a leaked descriptor.",
+      "evidence": "PLANNING/plan-v3.json:17 (json-store save_notes), :34 (atomic-write contract), :63 (decision 2 recipe); ARCHITECTURE.md:13,:24",
+      "component": "json-store / save_notes (demo_app/notes.py)",
+      "fix": "State that the exception path closes the file object/fd (e.g. a try/finally or context-managed os.fdopen) before unlinking the temp file, so no descriptor leaks on the failure path.",
+      "acceptance": "The save_notes contract specifies close-on-exception, and the implementer's error-path handling is consistent with the no-open-fd invariant on both success and failure."
+    },
+    {
+      "severity": "Low",
+      "category": "data-identity/interface-accuracy",
+      "description": "R-004 mitigation claims ids 'are derived from max(existing ids, default=0) + 1 so normal operation never reuses or collides'. This overstates the identity guarantee: deleting the highest-numbered note and then adding a new note recomputes max(existing)+1 and reassigns that same id, so an id value can be reused over time. Uniqueness holds only among simultaneously-existing notes (and each note's id never changes), which is sufficient for FR-002/FR-003; only the 'never reuses' wording is inaccurate.",
+      "evidence": "PLANNING/plan-v3.json:21 (note-ops 'stable monotonic integer id ... max(existing ids, default=0) + 1'), :316 (R-004 mitigation 'normal operation never reuses or collides'); PLAN.md:48 (R-004)",
+      "component": "note-ops / risks R-004 (demo_app/notes.py)",
+      "fix": "Reword R-004's mitigation to 'ids are unique among existing notes and stable for the lifetime of a note; a deleted id may be reused by a later add', or switch to a monotonic counter that never decreases.",
+      "acceptance": "R-004 mitigation and any id-scheme description accurately state uniqueness-among-existing-notes vs never-reuse semantics, consistent with the max(id)+1 scheme."
+    }
+  ]
+}

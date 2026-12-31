@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "locked_model": "opencode-go/deepseek-v4.1-flash#default",
+  "alternate_model": "opencode-go/beam-contributor#default",
+  "session_id": "ses_<redacted>",
+  "scenarios": {
+    "init_session_api": {
+      "lock": "opencode-go/deepseek-v4.1-flash#default",
+      "source": "opencode-session-api"
+    },
+    "matching_primary": {
+      "exit": 0,
+      "observation_id": "MO-001",
+      "model_id": "opencode-go/deepseek-v4.1-flash#default",
+      "verification_level": "VERIFIED"
+    },
+    "mismatched_primary_blocked": {
+      "exit": 1,
+      "violation_id": "MV-001",
+      "expected": "opencode-go/deepseek-v4.1-flash#default",
+      "actual": "opencode-go/beam-contributor#default",
+      "status_overall": "MISMATCH"
+    },
+    "nested_child_inherits_lock": {
+      "parent_exit": 0,
+      "child_session_id": "ses_<redacted>",
+      "child_model": "opencode-go/deepseek-v4.1-flash#default",
+      "observation_id": "MO-004",
+      "child_reply_seen": true
+    },
+    "nested_wrong_child_blocked": {
+      "parent_exit": 0,
+      "violation_id": "MV-001",
+      "agent": "lock-child",
+      "actual": "opencode-go/beam-contributor#default",
+      "error_seen": true
+    },
+    "multi_project_unbound_fail_closed": {
+      "locked_model": "MODEL_LOCK_AMBIGUOUS",
+      "alternate_model": "MODEL_LOCK_AMBIGUOUS",
+      "observations_unchanged": true
+    },
+    "missing_projects_dir_fail_closed": {
+      "exit": 1,
+      "error_seen": true
+    },
+    "root_resolution": {
+      "temp_root": "/tmp/opencode/model-lock-runtime-f3sz72rz",
+      "server_cwd": "/home/dominik/orchestor",
+      "observations_in_temp_state": 4
+    }
+  }
+}

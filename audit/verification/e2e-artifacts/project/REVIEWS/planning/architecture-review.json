@@ -1,0 +1,26 @@
+{
+  "reviewer": "plan-architecture-reviewer",
+  "dimension": "architecture",
+  "verdict": "PASS",
+  "summary": "The plan specifies a coherent, deliberately minimal architecture for a single-module, stdlib-only CLI notes tool. Three concerns (cli-dispatch, note-ops, json-store) are cleanly separated at function level with a unidirectional dependency flow (CLI -> note-ops for pure CRUD; CLI -> json-store for load/save; note-ops never touches the filesystem, json-store never parses argv), which is the correct amount of structure given the explicit constraint that production code be one file (demo_app/notes.py). The on-disk schema (JSON array of {id:int, text:string}), the NOTES_FILE override/default, the monotonic max(id)+1 id scheme, and the temp-file + os.replace atomic-write strategy (temp file in the SAME directory, which is required for atomic same-filesystem replacement) are all concretely specified and each decision carries rationale plus rejected alternatives. Data flows cover add/list/delete, the empty state, the error path, and fresh-process restart persistence, and are traceable end-to-end to FR-001..FR-005, NFR-001..NFR-005, and US-001..US-004 (T-001 covers all 14 IDs; W1 completion_criteria explicitly asserts full union coverage). No overengineering, no hidden coupling, no external integration points, and no new dependencies. Two Low (advisory) findings concern an underspecified portion of the delete CLI contract (non-integer id coercion) and an imprecise permission-preservation claim in the security strategy; neither undermines architectural coherence. fsync-less atomic replace is an accepted durability tradeoff at this single-user/process-restart scope and is already listed among the rejected alternatives, so it is not raised as a finding.",
+  "findings": [
+    {
+      "severity": "Low",
+      "category": "interface-completeness",
+      "description": "The CLI interface contract for `delete <id>` does not specify how a non-integer or malformed id is handled. Discovery explicitly lists 'non-integer/unknown id formats' as an edge case (and its error_handling area requires 'no unhandled tracebacks for expected cases'), but the plan's interfaces/error-flow only mention 'missing ids' and 'unknown id'. NFR-003's acceptance criteria are narrower ('deleting a non-existent note id'). If the implementer coerces `str` to `int` manually, `delete abc` could raise an unhandled ValueError; the plan does not mandate argparse `type=int` (which would reject malformed ids cleanly) or an explicit invalid-id error path.",
+      "evidence": "PLANNING/plan-v1.json interfaces (delete <id>, error flow lines 25-34) vs PLANNING/discovery.json discovery_areas.edge_cases ('non-integer/unknown id formats') and error_handling ('no unhandled tracebacks for expected cases')",
+      "component": "architecture.interfaces (CLI contract) / task T-001 acceptance_criteria",
+      "fix": "Add to the CLI contract and error-flow that a non-integer/malformed `delete` id is validated and rejected with a non-zero exit and an actionable stderr message (either via argparse `type=int` or an explicit conversion try/except), and mirror this in T-001's acceptance criteria plus a `delete <non-integer>` test case.",
+      "acceptance": "The interfaces section states the id-coercion/rejection behavior, and T-001 acceptance criteria contain an item (with a matching unittest) that a non-integer id exits non-zero with an actionable message and no traceback."
+    },
+    {
+      "severity": "Low",
+      "category": "data-integrity/compatibility",
+      "description": "The quality_strategy.security claim that 'atomic os.replace preserves default user file permissions' is imprecise. os.replace substitutes the target with the newly created temp file, so the replacement file carries the temp file's default (umask-derived) mode rather than preserving any pre-existing custom permissions/ACL on the original notes file. The component-level atomic-write design is correct; only this stated consequence about permissions is inaccurate, and the ambiguity sits primarily in the security dimension.",
+      "evidence": "PLANNING/plan-v1.json quality_strategy.security ('atomic os.replace preserves default user file permissions', line 192); PLANNING/plan-v1.json components json-store (temp-file + os.replace, line 13)",
+      "component": "json-store (demo_app/notes.py) / quality_strategy.security",
+      "fix": "Reword the security-strategy statement to 'the notes file is (re)created with default user umask permissions; pre-existing custom permissions are not preserved across atomic replace', and leave any fine-grained permission-preservation guarantee to the independent security review.",
+      "acceptance": "The plan text no longer asserts that pre-existing custom permissions are preserved, and the accurate permission semantics are recorded so the security reviewer evaluates the actual behavior."
+    }
+  ]
+}

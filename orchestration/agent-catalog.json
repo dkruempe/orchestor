@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "primary": "autonomous-orchestrator",
+  "agents": {
+    "autonomous-orchestrator": {
+      "kind": "primary",
+      "role": "Central lifecycle owner, planning approval, wave orchestration, final acceptance",
+      "can_delegate": [
+        "idea-discovery",
+        "alternative-planner",
+        "implementation-planner",
+        "plan-architecture-reviewer",
+        "plan-feasibility-reviewer",
+        "plan-security-reviewer",
+        "plan-performance-reviewer",
+        "plan-maintainability-reviewer",
+        "plan-testing-reviewer",
+        "plan-execution-reviewer",
+        "plan-ux-reviewer",
+        "backend-engineer",
+        "frontend-engineer",
+        "database-engineer",
+        "infrastructure-engineer",
+        "devops-engineer",
+        "security-engineer",
+        "performance-engineer",
+        "test-engineer",
+        "ux-ui-engineer",
+        "documentation-engineer",
+        "integration-engineer",
+        "code-reviewer",
+        "testing-reviewer",
+        "security-reviewer",
+        "performance-reviewer",
+        "ux-reviewer",
+        "acceptance-reviewer"
+      ]
+    },
+    "idea-discovery": {
+      "kind": "subagent",
+      "role": "Grill-Me requirements discovery and persistence",
+      "can_delegate": []
+    },
+    "implementation-planner": {
+      "kind": "subagent",
+      "role": "Architecture, task DAG, waves, quality strategy and risk plan",
+      "can_delegate": []
+    },
+    "alternative-planner": {
+      "kind": "subagent",
+      "role": "Independent alternative architecture under feasibility recovery",
+      "can_delegate": []
+    },
+    "plan-architecture-reviewer": {
+      "kind": "subagent",
+      "dimension": "architecture"
+    },
+    "plan-feasibility-reviewer": {
+      "kind": "subagent",
+      "dimension": "feasibility"
+    },
+    "plan-security-reviewer": {
+      "kind": "subagent",
+      "dimension": "security"
+    },
+    "plan-performance-reviewer": {
+      "kind": "subagent",
+      "dimension": "performance"
+    },
+    "plan-maintainability-reviewer": {
+      "kind": "subagent",
+      "dimension": "maintainability"
+    },
+    "plan-testing-reviewer": {
+      "kind": "subagent",
+      "dimension": "testing"
+    },
+    "plan-execution-reviewer": {
+      "kind": "subagent",
+      "dimension": "execution-parallelism"
+    },
+    "plan-ux-reviewer": {
+      "kind": "subagent",
+      "dimension": "ux-ui"
+    },
+    "backend-engineer": {
+      "kind": "subagent",
+      "specialty": "backend",
+      "can_delegate": [
+        "test-engineer",
+        "database-engineer"
+      ]
+    },
+    "frontend-engineer": {
+      "kind": "subagent",
+      "specialty": "frontend",
+      "can_delegate": [
+        "test-engineer",
+        "ux-ui-engineer"
+      ]
+    },
+    "database-engineer": {
+      "kind": "subagent",
+      "specialty": "database",
+      "can_delegate": [
+        "test-engineer"
+      ]
+    },
+    "infrastructure-engineer": {
+      "kind": "subagent",
+      "specialty": "infrastructure",
+      "can_delegate": [
+        "test-engineer"
+      ]
+    },
+    "devops-engineer": {
+      "kind": "subagent",
+      "specialty": "devops",
+      "can_delegate": [
+        "test-engineer"
+      ]
+    },
+    "security-engineer": {
+      "kind": "subagent",
+      "specialty": "security",
+      "can_delegate": [
+        "test-engineer"
+      ]
+    },
+    "performance-engineer": {
+      "kind": "subagent",
+      "specialty": "performance",
+      "can_delegate": [
+        "test-engineer"
+      ]
+    },
+    "test-engineer": {
+      "kind": "subagent",
+      "specialty": "testing",
+      "can_delegate": []
+    },
+    "ux-ui-engineer": {
+      "kind": "subagent",
+      "specialty": "ux-ui",
+      "can_delegate": [
+        "test-engineer"
+      ]
+    },
+    "documentation-engineer": {
+      "kind": "subagent",
+      "specialty": "documentation",
+      "can_delegate": []
+    },
+    "integration-engineer": {
+      "kind": "subagent",
+      "specialty": "integration",
+      "can_delegate": [
+        "test-engineer"
+      ]
+    },
+    "code-reviewer": {
+      "kind": "subagent",
+      "dimension": "code"
+    },
+    "testing-reviewer": {
+      "kind": "subagent",
+      "dimension": "testing"
+    },
+    "security-reviewer": {
+      "kind": "subagent",
+      "dimension": "security"
+    },
+    "performance-reviewer": {
+      "kind": "subagent",
+      "dimension": "performance"
+    },
+    "ux-reviewer": {
+      "kind": "subagent",
+      "dimension": "ux-ui"
+    },
+    "acceptance-reviewer": {
+      "kind": "subagent",
+      "dimension": "user_acceptance"
+    }
+  }
+}

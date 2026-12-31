@@ -1,0 +1,244 @@
+{
+  "planner": "implementation-planner",
+  "summary": "Deliver a single, standard-library-only Python CLI (demo_app/notes.py) that lets a single local user add, list, and delete short text notes persisted to a local JSON file, plus a unittest suite (tests/test_notes.py) that verifies every functional and non-functional requirement. The implementation is deliberately minimal: one module that combines argument parsing (argparse), pure CRUD operations, and JSON persistence using temp-file + os.replace atomic replacement so a partial write cannot corrupt the store. The notes file path is overridable via the NOTES_FILE environment variable and defaults to ~/.notes.json; note identifiers are short, stable, monotonic integers. There are no third-party dependencies, no external integration points, and no multi-process locking by design (recorded as an accepted risk). The whole scope is delivered in a single wave (W1) with a single atomic, independently assignable task (T-001) owned by the backend-engineer.",
+  "architecture": {
+    "overview": "A tiny, single-module, standard-library-only command-line notes tool. The module demo_app/notes.py contains the CLI entry point (argparse subcommand dispatch with help text), pure add/list/delete functions over an in-memory list of {id, text} records, and a JSON persistence layer that loads the notes file and saves it atomically (write to a temporary file in the same directory, then os.replace onto the target). The on-disk format is a JSON array of objects {id: <int>, text: <string>}. Notes persist between processes because every mutation reloads the file, mutates in memory, and re-saves atomically. The notes file path is resolved from the NOTES_FILE environment variable with a local home-directory default (~/.notes.json). tests/test_notes.py is a standard-library unittest suite covering each operation, persistence across fresh loads, and the error/empty-state paths. There is no server, no database, no network, and no third-party package.",
+    "components": [
+      {
+        "name": "cli-dispatch (inside demo_app/notes.py)",
+        "responsibility": "Parse argv with argparse, expose add/list/delete subcommands and --help/usage, dispatch to note operations, print results to stdout, write actionable errors to stderr, and return the process exit code (0 on success, non-zero on error)."
+      },
+      {
+        "name": "json-store (inside demo_app/notes.py)",
+        "responsibility": "load_notes(path) reads and parses the JSON array (treating a missing file as an empty store; a corrupt/unparseable file raises a handled error), and save_notes(path, notes) writes the array to a temporary file in the same directory and atomically replaces the target via os.replace."
+      },
+      {
+        "name": "note-ops (inside demo_app/notes.py)",
+        "responsibility": "Pure CRUD helpers: add_note assigns a stable monotonic integer id (max(existing ids) + 1, starting at 1), list operations return notes with their ids, and delete_note removes a note by id (raising a handled error if the id is unknown)."
+      },
+      {
+        "name": "tests/test_notes.py",
+        "responsibility": "Standard-library unittest suite run via `python3 -m unittest discover -s tests -v` that exercises add/list/delete, empty state, blank-input and missing-id errors, unknown subcommands, corrupt-file handling, atomic-write validity, and persistence across a fresh load using a temporary NOTES_FILE path."
+      }
+    ],
+    "interfaces": [
+      "CLI contract: `python3 demo_app/notes.py add <text>`, `python3 demo_app/notes.py list`, `python3 demo_app/notes.py delete <id>`, and `python3 demo_app/notes.py --help` (with no arguments defaulting to help). Success exits 0; invalid/unknown subcommands, blank notes, missing ids, and unreadable/corrupt files exit non-zero with an actionable stderr message.",
+      "On-disk data schema: a JSON array of objects, each `{\"id\": <int>, \"text\": <string>}`, encoded as UTF-8 and stored as a single file.",
+      "File path configuration: the path is read from the NOTES_FILE environment variable when present; otherwise it defaults to the user's home-directory `~/.notes.json`.",
+      "Module-level functions (all within demo_app/notes.py): load_notes(path) -> list, save_notes(path, notes) -> None, add_note(notes, text) -> dict, list_notes(notes) -> list, delete_note(notes, note_id) -> dict, and main(argv=None) -> int."
+    ],
+    "data_flows": [
+      "add: argv -> parse subcommand -> load_notes(path) -> add_note(notes, text) -> save_notes(path, notes) via temp-file + os.replace -> stdout success message -> exit 0.",
+      "list: argv -> parse subcommand -> load_notes(path) -> print each note as `id: text` -> exit 0; when the store is empty, print an explicit empty-state message and exit 0.",
+      "delete: argv -> parse subcommand -> load_notes(path) -> delete_note(notes, id) (error and exit non-zero with a message if the id is unknown) -> save_notes(path, notes) -> stdout confirmation -> exit 0.",
+      "error flow: blank/empty text, unknown subcommand, missing/unknown id, or corrupt/unreadable JSON file produce an actionable stderr message and a non-zero exit code without an unhandled traceback.",
+      "fresh-process persistence flow: a subsequent CLI invocation (new process) reloads the same notes file, demonstrating that notes added earlier survive process exit."
+    ],
+    "integration_points": [
+      "None external: no network, no third-party services, no package installation. The only integration is between the CLI entry point, the JSON store, the notes file, and the unittest test suite (which uses a temporary NOTES_FILE path)."
+    ],
+    "dependency_changes": [
+      "None: the implementation uses only the Python 3 standard library (argparse, json, os, pathlib, sys, tempfile, unittest); no new dependencies are added."
+    ],
+    "decisions": [
+      {
+        "title": "Use a local JSON file for storage",
+        "decision": "Persist notes as a single JSON array on disk.",
+        "rationale": "Zero dependencies, human-inspectable data, and trivially fits the tiny single-user scope; matches the original idea.",
+        "alternatives": [
+          "SQLite",
+          "in-memory-only persistence"
+        ]
+      },
+      {
+        "title": "Atomic write via temp-file + os.replace",
+        "decision": "save_notes writes to a temporary file in the same directory and atomically replaces the target with os.replace.",
+        "rationale": "Prevents partial-write corruption on crash or interruption; standard-library only; satisfies NFR-004.",
+        "alternatives": [
+          "direct in-place file write",
+          "write then fsync only"
+        ]
+      },
+      {
+        "title": "Monotonic integer note identifiers",
+        "decision": "Note ids are integers generated as max(existing ids) + 1, starting at 1.",
+        "rationale": "Short, stable, unique, and copy-pasteable; resolves open question Q-001 without introducing a dependency.",
+        "alternatives": [
+          "UUID strings",
+          "short random tokens",
+          "timestamps"
+        ]
+      },
+      {
+        "title": "NOTES_FILE environment override with home-directory default",
+        "decision": "Read the file path from NOTES_FILE when set, otherwise default to ~/.notes.json (Path.home()).",
+        "rationale": "Makes the store location user-controllable while remaining a sensible local default; resolves open question Q-002.",
+        "alternatives": [
+          "fixed file in the current working directory",
+          "XDG data directory",
+          "hard-coded path only"
+        ]
+      },
+      {
+        "title": "argparse subcommand CLI",
+        "decision": "Use the standard-library argparse module for add/list/delete subcommands and generated --help.",
+        "rationale": "Free help text and standard error handling with zero dependencies; satisfies FR-005.",
+        "alternatives": [
+          "manual argv parsing",
+          "click or other third-party library"
+        ]
+      }
+    ],
+    "alternatives_considered": [
+      "SQLite (rejected: heavier than needed for a tiny single-user tool and adds no benefit at this scale)",
+      "in-memory-only persistence (rejected: violates FR-004/NFR-001 durability)",
+      "UUID or random identifiers (rejected: more complexity than monotonic integers for the same stability/uniqueness guarantees)",
+      "direct in-place file write (rejected: risks partial-write corruption, violating NFR-004)",
+      "manual argv parsing (rejected: argparse gives standard help/error behavior for free)"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "wave": "W1",
+      "title": "Implement stdlib notes CLI with add/list/delete and atomic JSON persistence",
+      "objective": "Deliver demo_app/notes.py (a standard-library-only CLI with add/list/delete and atomic JSON persistence) and tests/test_notes.py (a unittest suite) that together satisfy FR-001..FR-005 and NFR-001..NFR-005.",
+      "description": "Create demo_app/notes.py as a single Python standard-library module implementing: argparse-based subcommands add/list/delete with --help; pure add/list/delete functions over an in-memory list of {id, text} records with monotonic integer ids; load_notes/save_notes with atomic temp-file + os.replace persistence and graceful corrupt-file detection; and a main() entry point returning the process exit code with plain, actionable stdout/stderr output. Resolve the notes file path from NOTES_FILE with a ~/.notes.json default. Create tests/test_notes.py as a standard-library unittest suite runnable via `python3 -m unittest discover -s tests -v` that uses a temporary NOTES_FILE path to cover add/list/delete, empty state, blank input, missing id, unknown subcommand, corrupt-file handling, atomic-write validity, stdlib-only imports, and persistence across a fresh load. No other production files, no README, no third-party dependencies, and no changes outside demo_app/** and tests/**.",
+      "expected_output": "demo_app/notes.py (standard-library-only CLI) and tests/test_notes.py (unittest suite), with `python3 -m unittest discover -s tests -v` exiting 0 and `python3 -m py_compile demo_app/notes.py` succeeding.",
+      "inputs": [
+        "REQUIREMENTS.md",
+        "PLANNING/discovery.json",
+        "ASSUMPTIONS.md"
+      ],
+      "depends_on": [],
+      "owned_paths": [
+        "demo_app/**",
+        "tests/**"
+      ],
+      "agent_profile": "backend-engineer",
+      "complexity": "low",
+      "risk": "low",
+      "covers": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005",
+        "NFR-001",
+        "NFR-002",
+        "NFR-003",
+        "NFR-004",
+        "NFR-005",
+        "US-001",
+        "US-002",
+        "US-003",
+        "US-004"
+      ],
+      "acceptance_criteria": [
+        "`python3 demo_app/notes.py add <text>` succeeds with exit 0 and reports success, and the added note text appears in a subsequent `list` (FR-001, US-001).",
+        "`list` prints every stored note with its stable unique id, and with no notes stored it exits 0 and prints an explicit empty-state message (FR-002, US-002).",
+        "`delete <id>` with an existing id removes the note and exits 0, and the note no longer appears in a subsequent `list` (FR-003, US-003).",
+        "After `add`, the notes data is written to the JSON file and a fresh process loads previously added notes (FR-004, US-004, NFR-001).",
+        "Running with no arguments or with `--help` prints usage covering add/list/delete, and an unknown subcommand exits non-zero with an actionable message (FR-005).",
+        "A partial/corrupt JSON file is detected and reported without an unhandled traceback or crash, exiting non-zero (NFR-001).",
+        "The module imports only Python standard-library modules and runs with only a Python 3 interpreter available (NFR-002).",
+        "Adding an empty/blank note and deleting a non-existent id both fail with a non-zero exit and an explanatory message (NFR-003).",
+        "The persist operation writes to a temporary file and atomically replaces the target file with os.replace, and the on-disk JSON is valid after a successful write (NFR-004).",
+        "Each add/list/delete operation completes in well under one second for up to a few hundred notes (NFR-005).",
+        "The JSON file path is overridable via the NOTES_FILE environment variable with a local home-directory default (~/.notes.json).",
+        "Note ids are short, stable, unique integers generated monotonically from max(id)+1, satisfying uniqueness and stability regardless of scheme."
+      ],
+      "testing_required": true,
+      "review_required": true
+    }
+  ],
+  "waves": [
+    {
+      "id": "W1",
+      "objective": "Deliver the complete notes CLI and its unittest suite in a single, minimal pass.",
+      "tasks": [
+        "T-001"
+      ],
+      "depends_on": [],
+      "expected_outputs": [
+        "demo_app/notes.py",
+        "tests/test_notes.py",
+        "passing test output from `python3 -m unittest discover -s tests -v`"
+      ],
+      "integration_requirements": [
+        "Run `python3 -m unittest discover -s tests -v` and require exit code 0.",
+        "Run `python3 -m py_compile demo_app/notes.py` and require success.",
+        "Confirm demo_app/notes.py imports only Python standard-library modules and exercises add/list/delete against a single notes file path."
+      ],
+      "review_gates": [
+        "code",
+        "testing",
+        "security"
+      ],
+      "completion_criteria": [
+        "T-001 is COMPLETED with both deliverables present and unchanged files listed only within demo_app/** and tests/**.",
+        "The full test suite passes with exit code 0 via `python3 -m unittest discover -s tests -v`.",
+        "Independent code, testing, and security reviews PASS with no blocking (Blocker/High/Mid) findings.",
+        "The union of T-001 covers includes all 14 discovered requirement IDs (FR-001..FR-005, NFR-001..NFR-005, US-001..US-004)."
+      ]
+    }
+  ],
+  "quality_strategy": {
+    "unit_tests": "python3 -m unittest discover -s tests -v — standard-library unittest covering add/list/delete, empty state, blank input, missing id, unknown subcommand, corrupt file, id generation, and atomic-write validity.",
+    "integration_tests": "The same unittest suite exercises CLI + JSON-store integration end to end using a temporary NOTES_FILE path (tempfile.TemporaryDirectory), including fresh-process persistence across reloads of the notes file.",
+    "e2e_tests": "Not applicable: a single local CLI with no services, UI, or external systems; end-to-end behavior is fully exercised by the unit and integration cases above.",
+    "regression_tests": "Re-run `python3 -m unittest discover -s tests -v` after every change; the full suite must remain exit 0 with no skipped or failing cases.",
+    "static_analysis": "python3 -m py_compile demo_app/notes.py for syntax validation, plus an import audit confirming only Python standard-library modules are used.",
+    "security": "Independent security review confirms: no shell/command execution or injection surface, no secret or note-content logging to sensitive sinks, no network access, and that atomic os.replace preserves default user file permissions.",
+    "performance": "Each add/list/delete operation completes in well under one second for up to a few hundred notes; full-file JSON rewrite is explicitly accepted at this scale.",
+    "ux_ui": "argparse-generated --help/usage and subcommand output are plain, readable text; an explicit empty-state message; copy-pasteable ids; and actionable non-zero error messages on stderr.",
+    "documentation": "Inline argparse help/usage strings serve as user-facing documentation; a separate README is out of scope for T-001 (not within its owned_paths) and is not part of this minimal implementation.",
+    "verification_commands": [
+      "python3 -m unittest discover -s tests -v",
+      "python3 -m py_compile demo_app/notes.py"
+    ]
+  },
+  "risks": [
+    {
+      "id": "R-001",
+      "category": "technical",
+      "description": "Two concurrent CLI invocations writing the same notes file could interleave and lose data.",
+      "likelihood": "low",
+      "impact": "high",
+      "mitigation": "Single-process usage is assumed and documented; atomic temp-file + os.replace replaces on write so no partial file is observed; explicit multi-process locking is recorded as an accepted v1 limitation."
+    },
+    {
+      "id": "R-002",
+      "category": "reliability",
+      "description": "A hand-edited or truncated notes.json could fail to parse.",
+      "likelihood": "low",
+      "impact": "high",
+      "mitigation": "load_notes detects unparseable JSON and surfaces a clear, actionable error with a non-zero exit instead of silently crashing or losing data; covered by a corrupt-file test."
+    },
+    {
+      "id": "R-003",
+      "category": "operational",
+      "description": "File path collisions or an unwritable directory could prevent writes.",
+      "likelihood": "low",
+      "impact": "medium",
+      "mitigation": "save_notes reports write/OS errors as actionable stderr messages with a non-zero exit; tests exercise unwritable/invalid path handling."
+    },
+    {
+      "id": "R-004",
+      "category": "data_integrity",
+      "description": "Manual edits could produce duplicate or non-integer ids, breaking id uniqueness.",
+      "likelihood": "low",
+      "impact": "medium",
+      "mitigation": "ids are derived from max(existing ids) + 1 so normal operation never reuses or collides; a controlled single-writer model is the v1 contract."
+    },
+    {
+      "id": "R-005",
+      "category": "performance",
+      "description": "Full-file JSON rewrite could slow down at large note counts.",
+      "likelihood": "low",
+      "impact": "low",
+      "mitigation": "Documented tiny scope of a few hundred notes keeps every operation well under one second; no optimization is required."
+    }
+  ],
+  "plan_version": 1
+}

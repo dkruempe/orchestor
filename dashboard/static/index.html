@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autonomous Orchestration Dashboard</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="app-shell" class="app-shell" data-role="app-shell">
+    <header class="app-header" role="banner">
+      <div class="brand-block">
+        <p class="eyebrow">Autonomous Orchestration</p>
+        <h1 id="app-heading">Dashboard</h1>
+      </div>
+      <ul class="shell-badges" aria-label="Dashboard mode">
+        <li class="badge badge-readonly" data-badge="read-only">
+          <span class="badge-icon" aria-hidden="true">🔒</span>
+          <span class="badge-label">Read-only</span>
+        </li>
+        <li class="badge badge-localhost" data-badge="localhost-only">
+          <span class="badge-icon" aria-hidden="true">⌂</span>
+          <span class="badge-label">Localhost only</span>
+        </li>
+      </ul>
+      <p id="connection-status" class="connection-status tone-idle" data-connection="idle" data-tone="idle" role="status" aria-live="polite" aria-atomic="true">
+        <span id="connection-icon" class="status-icon" aria-hidden="true">○</span>
+        <span id="connection-text" class="status-text">Live updates idle</span>
+      </p>
+    </header>
+
+    <div id="connection-banner" class="connection-banner tone-idle" data-connection="idle" data-tone="idle" role="status" aria-live="polite" hidden>
+      <p id="connection-banner-text"></p>
+    </div>
+
+    <div id="shell-live-region" class="visually-hidden" data-role="shell-live-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="app-layout">
+      <aside class="app-sidebar" aria-label="Project navigation">
+        <nav id="project-switcher" class="project-switcher" aria-label="Project switcher" data-role="project-switcher">
+          <p class="nav-label" id="project-switcher-label">Projects</p>
+          <ul id="project-switcher-list" class="project-switcher-list" aria-labelledby="project-switcher-label">
+            <li class="project-placeholder" data-role="project-placeholder" role="status">Loading projects...</li>
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="app-content">
+        <nav id="breadcrumb" class="breadcrumb" aria-label="Breadcrumb" data-role="breadcrumb">
+          <ol class="breadcrumb-list" data-role="breadcrumb-list">
+            <li class="breadcrumb-item" aria-current="page">Projects</li>
+          </ol>
+        </nav>
+
+        <nav id="project-tabs" class="project-tabs" aria-label="Project views" data-role="project-tabs" hidden></nav>
+
+        <main id="main-content" class="app-main" tabindex="-1">
+          <section id="view-root" class="view-root" aria-live="off" aria-busy="false" data-role="view-root">
+            <section class="state-panel state-loading tone-waiting" data-state="loading" data-tone="waiting" role="status" aria-live="polite">
+              <h2 class="state-title">Loading dashboard...</h2>
+              <p class="state-detail">Reading canonical state through the local read-only API.</p>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <p class="limitation-note">Read-only local observability. Derived views are not authoritative; orchestration/orchctl.py remains the sole state writer. Freshness is evidence-age based, not proven process liveness. No lifecycle or mutation controls exist in this dashboard.</p>
+
+      <section id="status-legend" class="status-legend-section" aria-labelledby="status-legend-heading">
+        <h2 id="status-legend-heading">Status legend</h2>
+        <div id="status-legend-body" class="status-legend" data-role="status-legend">
+          <div class="legend-group" data-legend-group="freshness">
+            <h3 class="legend-heading">Freshness states (evidence-age based, not live liveness)</h3>
+            <ul class="legend-items">
+              <li class="legend-item tone-active" data-tone="active" data-legend-key="ACTIVE" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">●</span><span class="legend-label">Active (fresh evidence)</span> — <span class="legend-desc">Fresh corroborating evidence within the active time window.</span></li>
+              <li class="legend-item tone-waiting" data-tone="waiting" data-legend-key="WAITING" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">◷</span><span class="legend-label">Waiting</span> — <span class="legend-desc">Waiting on pending work, dependencies or human approval.</span></li>
+              <li class="legend-item tone-idle" data-tone="idle" data-legend-key="IDLE" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">○</span><span class="legend-label">Idle</span> — <span class="legend-desc">No current assignment or evidence older than the active window.</span></li>
+              <li class="legend-item tone-completed" data-tone="completed" data-legend-key="COMPLETED" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">✓</span><span class="legend-label">Completed</span> — <span class="legend-desc">Completed with no pending review gate.</span></li>
+              <li class="legend-item tone-failed" data-tone="failed" data-legend-key="FAILED" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">✕</span><span class="legend-label">Failed</span> — <span class="legend-desc">Task failed.</span></li>
+              <li class="legend-item tone-blocked" data-tone="blocked" data-legend-key="BLOCKED" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">■</span><span class="legend-label">Blocked</span> — <span class="legend-desc">Blocked by status, model mismatch or an open violation.</span></li>
+              <li class="legend-item tone-reviewing" data-tone="reviewing" data-legend-key="REVIEWING" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">◎</span><span class="legend-label">Reviewing</span> — <span class="legend-desc">In review or awaiting required review gates.</span></li>
+              <li class="legend-item tone-stale" data-tone="stale" data-legend-key="STALE" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">◔</span><span class="legend-label">Stale</span> — <span class="legend-desc">Evidence is older than the stale time window.</span></li>
+              <li class="legend-item tone-unknown" data-tone="unknown" data-legend-key="UNKNOWN" data-legend-group="freshness"><span class="legend-icon" aria-hidden="true">?</span><span class="legend-label">Unknown</span> — <span class="legend-desc">State cannot be interpreted or evidence is missing.</span></li>
+            </ul>
+          </div>
+
+          <div class="legend-group" data-legend-group="task">
+            <h3 class="legend-heading">Task and wave statuses</h3>
+            <ul class="legend-items">
+              <li class="legend-item tone-waiting" data-tone="waiting" data-legend-key="PENDING" data-legend-group="task"><span class="legend-icon" aria-hidden="true">◷</span><span class="legend-label">Pending</span> — <span class="legend-desc">Task or wave has not started.</span></li>
+              <li class="legend-item tone-active" data-tone="active" data-legend-key="IN_PROGRESS" data-legend-group="task"><span class="legend-icon" aria-hidden="true">◐</span><span class="legend-label">In progress</span> — <span class="legend-desc">Task or wave is currently executing.</span></li>
+              <li class="legend-item tone-completed" data-tone="completed" data-legend-key="COMPLETED" data-legend-group="task"><span class="legend-icon" aria-hidden="true">✓</span><span class="legend-label">Completed</span> — <span class="legend-desc">Task completed.</span></li>
+              <li class="legend-item tone-failed" data-tone="failed" data-legend-key="FAILED" data-legend-group="task"><span class="legend-icon" aria-hidden="true">✕</span><span class="legend-label">Failed</span> — <span class="legend-desc">Task failed.</span></li>
+              <li class="legend-item tone-blocked" data-tone="blocked" data-legend-key="BLOCKED" data-legend-group="task"><span class="legend-icon" aria-hidden="true">■</span><span class="legend-label">Blocked</span> — <span class="legend-desc">Task or wave is blocked.</span></li>
+              <li class="legend-item tone-completed" data-tone="completed" data-legend-key="ACCEPTED" data-legend-group="task"><span class="legend-icon" aria-hidden="true">✔</span><span class="legend-label">Accepted</span> — <span class="legend-desc">Wave accepted.</span></li>
+            </ul>
+          </div>
+
+          <div class="legend-group" data-legend-group="gate">
+            <h3 class="legend-heading">Review gate states</h3>
+            <ul class="legend-items">
+              <li class="legend-item tone-pass" data-tone="pass" data-legend-key="PASS" data-legend-group="gate"><span class="legend-icon" aria-hidden="true">✓</span><span class="legend-label">Gate passed</span> — <span class="legend-desc">All required review dimensions passed with no effective open blocking findings.</span></li>
+              <li class="legend-item tone-fail" data-tone="fail" data-legend-key="FAIL" data-legend-group="gate"><span class="legend-icon" aria-hidden="true">✕</span><span class="legend-label">Gate failed</span> — <span class="legend-desc">A required review dimension failed or an effective open blocking finding exists.</span></li>
+              <li class="legend-item tone-pending" data-tone="pending" data-legend-key="PENDING" data-legend-group="gate"><span class="legend-icon" aria-hidden="true">◷</span><span class="legend-label">Gate pending</span> — <span class="legend-desc">Required review dimensions are not yet complete.</span></li>
+              <li class="legend-item tone-missing" data-tone="missing" data-legend-key="MISSING" data-legend-group="gate"><span class="legend-icon" aria-hidden="true">○</span><span class="legend-label">Review missing</span> — <span class="legend-desc">No required review has been recorded for this dimension.</span></li>
+            </ul>
+          </div>
+
+          <div class="legend-group" data-legend-group="context">
+            <h3 class="legend-heading">Context and data states</h3>
+            <ul class="legend-items">
+              <li class="legend-item tone-derived" data-tone="derived" data-legend-key="derived" data-legend-group="context"><span class="legend-icon" aria-hidden="true">◇</span><span class="legend-label">Derived view</span> — <span class="legend-desc">Derived view; authoritative lifecycle and gate enforcement remain in orchestration/orchctl.py.</span></li>
+              <li class="legend-item tone-lightweight" data-tone="lightweight" data-legend-key="lightweight" data-legend-group="context"><span class="legend-icon" aria-hidden="true">◌</span><span class="legend-label">Lightweight overview</span> — <span class="legend-desc">Lightweight overview indicators are derived from canonical state without spawning orchctl validate; use project health for authoritative validation output.</span></li>
+              <li class="legend-item tone-degraded" data-tone="degraded" data-legend-key="degraded" data-legend-group="context"><span class="legend-icon" aria-hidden="true">⚠</span><span class="legend-label">Degraded</span> — <span class="legend-desc">Degraded or partially unavailable data is labeled explicitly; canonical state and orchctl validation remain authoritative.</span></li>
+              <li class="legend-item tone-verified" data-tone="verified" data-legend-key="verified" data-legend-group="context"><span class="legend-icon" aria-hidden="true">✓</span><span class="legend-label">Verified (dispatch-level)</span> — <span class="legend-desc">VERIFIED means OpenCode dispatch/runtime metadata matched the lock, not provider-side attestation.</span></li>
+            </ul>
+          </div>
+
+          <div class="legend-group" data-legend-group="connection">
+            <h3 class="legend-heading">Live connection states</h3>
+            <ul class="legend-items">
+              <li class="legend-item tone-idle" data-tone="idle" data-legend-key="idle" data-legend-group="connection"><span class="legend-icon" aria-hidden="true">○</span><span class="legend-label">Live updates idle</span> — <span class="legend-desc">Live updates are not subscribed on this view; open Activity for live updates.</span></li>
+              <li class="legend-item tone-connected" data-tone="connected" data-legend-key="connected" data-legend-group="connection"><span class="legend-icon" aria-hidden="true">⇄</span><span class="legend-label">Live updates connected</span> — <span class="legend-desc">Live updates connected.</span></li>
+              <li class="legend-item tone-waiting" data-tone="waiting" data-legend-key="polling" data-legend-group="connection"><span class="legend-icon" aria-hidden="true">↻</span><span class="legend-label">Live updates via polling</span> — <span class="legend-desc">Live stream unavailable; polling for updates automatically.</span></li>
+              <li class="legend-item tone-reconnecting" data-tone="reconnecting" data-legend-key="reconnecting" data-legend-group="connection"><span class="legend-icon" aria-hidden="true">↻</span><span class="legend-label">Live updates reconnecting</span> — <span class="legend-desc">Live updates reconnecting.</span></li>
+              <li class="legend-item tone-disconnected" data-tone="disconnected" data-legend-key="disconnected" data-legend-group="connection"><span class="legend-icon" aria-hidden="true">⊘</span><span class="legend-label">Live updates disconnected</span> — <span class="legend-desc">Live updates disconnected.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </footer>
+  </div>
+
+  <noscript>
+    <p>This dashboard requires JavaScript modules. No inline scripts or external resources are used.</p>
+  </noscript>
+
+  <script type="module" src="/static/js/app.mjs"></script>
+</body>
+</html>

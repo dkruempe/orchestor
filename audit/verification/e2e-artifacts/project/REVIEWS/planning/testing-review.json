@@ -1,0 +1,53 @@
+{
+  "reviewer": "plan-testing-reviewer",
+  "dimension": "testing",
+  "verdict": "FAIL",
+  "summary": "T-001 is a single-wave, single-task plan with complete requirement-to-test traceability at the 'covers' level: `covers` enumerates all 14 discovered IDs (FR-001..005, NFR-001..005, US-001..004) and 12 acceptance criteria map each functional/error/durability/persistence path to the right requirement tag (plan-v1.json:121-152). Exact verification commands are pinned (`python3 -m unittest discover -s tests -v`, `python3 -m py_compile demo_app/notes.py` at plan-v1.json:107,169-172,196-199), isolation is achieved via a temporary NOTES_FILE path using tempfile.TemporaryDirectory (lines 106, 188), and self-reported test evidence is correctly gated for later independent re-check by the execution testing-reviewer (schemas.md:255-258). However, two material gaps remain. (1) NFR-005 is listed as covered and its performance acceptance criterion ('each add/list/delete completes in well under one second for up to a few hundred notes', line 147) is a testable, must-level claim, yet no test, timing check, or verification command is specified for it anywhere in the description test enumeration (line 106), quality_strategy (lines 187-199), or verification_commands — and the wave's execution review gates are only code/testing/security with no performance gate (line 173-177), so T-001 could be marked COMPLETED without ever proving NFR-005. (2) R-003's mitigation asserts 'tests exercise unwritable/invalid path handling' (line 224), but neither the description's enumerated test list (line 106) nor any of the 12 acceptance criteria (lines 138-149) includes an unwritable/invalid-path test, a self-contradiction that leaves that error path unverified. Two Low advisories (non-integer id format and the ~/.notes.json default path untested) and one Low note (unittest discover importability of demo_app not pinned) complete the review. Verdict FAIL due to the two Mid findings.",
+  "findings": [
+    {
+      "severity": "Mid",
+      "category": "traceability",
+      "description": "NFR-005 (performance: each add/list/delete well under one second for a few hundred notes) is claimed as covered by T-001 and is acceptance criterion #10, but the plan specifies no performance/timing test and no verification command for it. The T-001 description enumerates the exact test scenarios (add/list/delete, empty state, blank input, missing id, unknown subcommand, corrupt-file, atomic-write validity, stdlib-only imports, fresh-load persistence) and omits any timing assertion; quality_strategy.performance (line 193) is a prose claim rather than a runnable check, and verification_commands (lines 196-199) contain only unittest and py_compile. Because wave execution review gates are code/testing/security with no performance gate (lines 173-177), the task can be marked COMPLETED with all tests green while NFR-005 is never demonstrated.",
+      "evidence": "plan-v1.json:106 (test enumeration omits timing), 147 (acceptance #10 'NFR-005', 'well under one second'), 173-177 (review_gates lacking performance), 193 (prose performance claim), 196-199 (verification_commands)",
+      "component": "task T-001 / quality_strategy",
+      "fix": "Add an explicit performance test (e.g., seed a few hundred notes, then assert each of add/list/delete completes under a generous, wall-clock threshold such as < 1.0s via time.perf_counter on the temp NOTES_FILE store) and list it in the T-001 description test enumeration and acceptance criteria, mapping it to NFR-005; or, if performance is deliberately deferred to the execution performance-reviewer, add a performance gate to W1 review_gates and record that NFR-005 will be evaluated there instead of by unit test.",
+      "acceptance": "Reviewer confirms the performance criterion is traceable to either a concrete named test/timing check in T-001's description+acceptance criteria and verification_commands, or an explicit W1 performance review gate with the rationale recorded."
+    },
+    {
+      "severity": "Mid",
+      "category": "error-paths",
+      "description": "R-003 mitigation states 'save_notes reports write/OS errors ... ; tests exercise unwritable/invalid path handling' but no such test is enumerated in the T-001 description (line 106) or in any of the 12 acceptance criteria (lines 138-149). The discovery edge_cases (REQUIREMENTS.md:122 'path-unwritable filesystem') and error_handling list this path, yet the plan omits it from both the test spec and the completion-gating acceptance criteria, creating a contradiction between the risk mitigation claim and the actual test plan. The task can be completed without exercising write-failure handling.",
+      "evidence": "plan-v1.json:224 (R-003 'tests exercise unwritable/invalid path handling') vs plan-v1.json:106 (no unwritable-path test) and 138-149 (acceptance criteria omit unwritable/invalid path); REQUIREMENTS.md:122 (edge_cases 'path-unwritable filesystem')",
+      "component": "task T-001 / risks R-003",
+      "fix": "Add a test that points NOTES_FILE into a non-writable (or invalid, e.g. directory-that-is-a-file) path and asserts save_notes surfaces an actionable stderr message with a non-zero exit and no traceback; enumerate it in the T-001 description and add a matching acceptance criterion tagged to the write-error/OS-error behavior.",
+      "acceptance": "Reviewer confirms the description test list and acceptance criteria include an unwritable/invalid-path write-failure case asserting non-zero exit + actionable message, removing the R-003 mitigation contradiction."
+    },
+    {
+      "severity": "Low",
+      "category": "edge-cases",
+      "description": "The discovery edge_cases list 'non-integer/unknown id formats' (and REQUIREMENTS.md:122 repeats it), but the plan only enumerates 'missing id' (blank-input and missing-id errors). The delete CLI contract is `delete <id>` with no declared argument type (plan-v1.json:25), so behavior for a non-integer id (e.g. `delete abc`) is unspecified and untested: if argparse type=int it would exit via argparse error; if str it would fall through to the unknown-id path. This leaves an explicitly-identified edge case without a specified or verifiable behavior.",
+      "evidence": "plan-v1.json:25 (CLI contract `delete <id>`, no type), 106 (only 'missing id' enumerated); discovery.json:213 and REQUIREMENTS.md:122 ('non-integer/unknown id formats')",
+      "component": "task T-001 / cli-dispatch",
+      "fix": "Declare the delete id argument type in the CLI contract (int vs str) and add/adjust a test covering the non-integer id path with the expected exit code and actionable message.",
+      "acceptance": "Reviewer confirms the delete id type is pinned in the plan and a corresponding non-integer id test (or a documented 'covered by argparse' rationale) is specified."
+    },
+    {
+      "severity": "Low",
+      "category": "traceability",
+      "description": "Acceptance criterion #11 requires the file path to be overridable via NOTES_FILE with a ~/.notes.json home-directory default, but the test plan only exercises the override (a temporary NOTES_FILE path). The default-path behavior is trivial but unproven, and the plan does not state how the default will be verified (e.g., mocked Path.home()) rather than writing to the real user home directory during tests.",
+      "evidence": "plan-v1.json:106 ('uses a temporary NOTES_FILE path'), 148 (acceptance #11 'home-directory default (~/.notes.json)')",
+      "component": "task T-001 / json-store",
+      "fix": "Add a test for the default path resolution using a mocked/home-injected Path.home() (or a NOTES_FILE-unset case against a patched HOME) asserting ~/.notes.json, or document why default-path verification is deferred with a rationale.",
+      "acceptance": "Reviewer confirms the default-path behavior has an associated test or an explicit recorded rationale for deferral."
+    },
+    {
+      "severity": "Low",
+      "category": "determinism",
+      "description": "The pinned command `python3 -m unittest discover -s tests -v` (no `-t .`) sets the discovery top-level to `tests/`, which will not import the `demo_app` package from the repo root if tests/test_notes.py uses a plain `import demo_app.notes`. The plan neither specifies a `tests/__init__.py`, a `-t .` top-level, nor the invocation mechanism (subprocess vs import). The existing repo convention resolves the repo root via `Path(__file__).resolve().parents[...]` and subprocess/importlib (orchestration/tests/*.py), and the 'fresh process' persistence requirement implies subprocess, but this is left implicit for the new suite.",
+      "evidence": "plan-v1.json:107,169,197 (`python3 -m unittest discover -s tests -v`); orchestration/tests/test_orchctl_units.py:8 and test_orchctl.py:13 (REPO = Path(__file__).resolve().parents[2] convention)",
+      "component": "task T-001 / tests/test_notes.py",
+      "fix": "State in the plan how the test suite discovers and invokes demo_app/notes.py (e.g., subprocess against a repo-root-relative path, or `-t .`/`tests/__init__.py` + import), so the pinned discover command is guaranteed to run from the repo root.",
+      "acceptance": "Reviewer confirms the plan documents the import/invocation convention (or discovers command variant) for tests/test_notes.py consistent with the pinned verification command."
+    }
+  ]
+}

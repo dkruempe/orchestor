@@ -1,0 +1,26 @@
+{
+  "reviewer": "plan-architecture-reviewer",
+  "dimension": "architecture",
+  "verdict": "PASS",
+  "summary": "Plan v2 is architecturally coherent and traceable. The target is a deliberately minimal, single-module, stdlib-only CLI (demo_app/notes.py) with function-level separation of four concerns (cli-dispatch, path-resolver, json-store, note-ops) and a unidirectional dependency flow: cli-dispatch -> note-ops (pure CRUD, no filesystem access) and cli-dispatch -> json-store (load/save, no argv parsing), with json-store and note-ops independent of each other. This is the correct amount of structure given the explicit constraint that production code live in one file. The on-disk schema (JSON array of {id:int, text:string}), NOTES_FILE override with ~/.notes.json default, monotonic max(id,default=0)+1 ids, and same-directory temp-file + os.replace atomic write (0600 mkstemp default, no group/other bits) are concretely specified; each decision carries rationale and rejected alternatives, and the plan's decisions align with the two ACCEPTED ADRs. owned_paths are narrowed to exactly demo_app/notes.py and tests/test_notes.py (single writer, no protected-path overlap, no parallelism hazard); the test import convention (REPO_ROOT via Path(__file__).resolve().parents[1], namespace-package import of demo_app.notes with no __init__.py, subprocess invocation of demo_app/notes.py) is technically sound on Python 3.3+. All 14 requirement IDs (FR-001..FR-005, NFR-001..NFR-005, US-001..US-004) are covered by T-001 with acceptance criteria explicitly mapped to requirement IDs. Both prior Low findings are confirmed addressed: F-015 (non-integer delete id) is now pinned via argparse type=int across the summary, cli-dispatch component, interfaces, note-ops signature, T-001 acceptance criteria, and unit-test list; F-016 (imprecise permission-preservation claim) is corrected in the interfaces atomic-write contract and quality_strategy.security to state that pre-existing custom permissions are NOT preserved across os.replace. Two new Low advisory findings remain (duplicate-id delete semantics under tampering; a docstring-vs-comment wording drift between ADR-002 and the plan's documentation surface) — neither undermines architectural coherence.",
+  "findings": [
+    {
+      "severity": "Low",
+      "category": "data-integrity/interface-completeness",
+      "description": "load_notes shape validation rejects non-int/bool ids and non-str text, but does not enforce id uniqueness. A hand-edited file with duplicate ids (e.g. two entries both id 1) passes validation, and the delete contract (delete_note removes 'the note by id') is ambiguous about whether one or all duplicate entries are removed. R-004 names 'duplicate ... ids' in its description but its mitigation and residual_risk address only missing/non-int/boolean ids, leaving duplicate-id delete semantics unspecified.",
+      "evidence": "PLANNING/plan-v2.json:17 (load_notes validates 'id is int (not bool)' and 'text is str', no uniqueness check), plan-v2.json:21 (delete_note 'removes the note by id'), plan-v2.json:284-297 (R-004 description lists 'duplicate, non-integer, or boolean ids' but mitigation/residual_risk cover only non-int/bool ids)",
+      "component": "json-store / note-ops (demo_app/notes.py)",
+      "fix": "Either add a uniqueness check to load_notes shape validation (reject duplicate ids via the same handled error path) or document the delete_note contract as removing the first matching id, and extend R-004's mitigation to explicitly cover duplicate ids.",
+      "acceptance": "The delete data flow states deterministic behavior for duplicate ids (or load_notes rejects duplicates), R-004 mitigation mentions duplicates, and if enforcement is added a duplicate-id file test case exists."
+    },
+    {
+      "severity": "Low",
+      "category": "docs/decision-consistency",
+      "description": "The documentation-surface decision is worded inconsistently across artifacts: ADR-002 states user-facing usage is 'argparse --help/usage text and inline docstrings in demo_app/notes.py', while plan-v2.json decision 5 and quality_strategy.documentation say 'inline code comments'. This trivial drift could leave the implementer unsure whether docstrings are expected, though it has no architectural impact.",
+      "evidence": "DECISIONS/ADR-002-readme-documentation-deferred-out-of-sco.md:12 ('inline docstrings') vs PLANNING/plan-v2.json:109 and :230 ('inline code comments')",
+      "component": "documentation surface (architecture.decisions / quality_strategy.documentation)",
+      "fix": "Align the wording so the plan and ADR-002 describe the same documentation surface (e.g. 'inline docstrings and comments' in both), without changing the deferred-README decision.",
+      "acceptance": "plan-v2 decision 5, quality_strategy.documentation, and ADR-002 use consistent phrasing for the user-facing documentation surface."
+    }
+  ]
+}

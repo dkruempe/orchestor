@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "stage": "ACCEPTED",
+  "plan_version": 1,
+  "waves": {
+    "W1": "ACCEPTED"
+  },
+  "tasks": {
+    "T-001": "COMPLETED"
+  },
+  "assigned_model": "opencode-go/deepseek-v4.1-flash#default",
+  "model_lock": "opencode-go/deepseek-v4.1-flash#default",
+  "model_consistency": "CONFIGURATION_VERIFIED",
+  "validation": {
+    "errors": 0,
+    "warnings": 0
+  }
+}

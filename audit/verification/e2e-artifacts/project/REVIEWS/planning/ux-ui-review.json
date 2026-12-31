@@ -1,0 +1,35 @@
+{
+  "reviewer": "plan-ux-reviewer",
+  "dimension": "ux-ui",
+  "verdict": "FAIL",
+  "summary": "The plan's UX treatment for this tiny single-module CLI is largely strong and proportionate: argparse-generated help with no-args defaulting to help (FR-005), plain-text output with no color-only signaling, an explicit empty-state message for `list` (FR-002), stdout/stderr separation (results vs. actionable errors), and short, stable, copy-pasteable monotonic integer ids all align with the discovery/requirements UX expectations and are carried into T-001 acceptance criteria and the unittest matrix. However, one edge case that discovery explicitly enumerated is dropped from the plan's error flow and test coverage: a non-integer/malformed `delete` id (e.g., `delete abc`). The interface signature `delete_note(notes, note_id) -> dict` leaves id type/coercion unspecified, the error flow lists only 'missing/unknown id', and no acceptance criterion or test asserts that a non-integer id yields an actionable stderr message and a non-zero exit without an unhandled traceback. Because `argc`-style mistakes such as `delete abc` are a realistic first-use input and discovery listed 'non-integer/unknown id formats' as an expected case that must not traceback, this is a material coverage gap. Two Low advisory items (add-success echoing the assigned id; pinning no-args exit-0-on-stdout behavior) are also noted.",
+  "findings": [
+    {
+      "severity": "Mid",
+      "category": "error_handling",
+      "description": "The plan does not cover the non-integer/malformed `delete` id case (e.g., `python3 demo_app/notes.py delete abc`), despite discovery explicitly listing 'non-integer/unknown id formats' as an edge case and requiring 'no unhandled tracebacks for expected cases'. The T-001 error-flow line enumerates 'missing/unknown id' but not a malformed (non-integer) id; the interface signature `delete_note(notes, note_id) -> dict` leaves id type/coercion (str vs int) unspecified; and neither the acceptance criteria nor the test list ('blank input, missing id, unknown subcommand, corrupt-file handling...') includes a non-integer-id case. As specified, an implementer could coerce via `int(note_id)` unguarded and surface a ValueError traceback for a very common user mistake, violating NFR-003 (invalid input -> non-zero exit + actionable message, no traceback).",
+      "evidence": "PLANNING/plan-v1.json:28 (delete_note signature), :34 (error flow lists 'missing/unknown id' only), :106 (test coverage list), :137-150 (acceptance criteria lack non-integer id); PLANNING/discovery.json:213 (edge_cases includes 'non-integer/unknown id formats'), :214 (error_handling: 'no unhandled tracebacks for expected cases')",
+      "component": "T-001 (demo_app/notes.py note-ops/cli-dispatch)",
+      "fix": "Specify id handling explicitly in the CLI contract and delete_note: either parse the id with argparse `type=int` (which yields argparse's actionable non-zero-error message for non-integers) or document/implement an explicit coercion with a caught ValueError that maps to an actionable stderr message and a non-zero exit. Add a corresponding acceptance criterion that `delete` with a non-integer/malformed id exits non-zero with an explanatory stderr message and no traceback, and add a matching unit test.",
+      "acceptance": "A test exists in tests/test_notes.py that invokes `delete` with a non-integer id (e.g., 'abc') and asserts non-zero exit code, a message on stderr, and no traceback in the output; the acceptance criteria/error-flow text names the malformed-id case explicitly."
+    },
+    {
+      "severity": "Low",
+      "category": "feedback",
+      "description": "The `add` data flow only promises a generic 'stdout success message' and does not require the newly assigned note id to be echoed. Because deletion is by id, a user who adds a note must run `list` to discover the id before deleting; echoing the assigned id in the add success message (e.g., 'Added note 3: <text>') materially improves the copy-paste-to-delete flow at near-zero cost.",
+      "evidence": "PLANNING/plan-v1.json:31 (add data flow: 'stdout success message'), :138 (add acceptance: 'reports success' without id echo)",
+      "component": "T-001 (demo_app/notes.py add)",
+      "fix": "Require the `add` success message to include the stable id assigned to the new note (and optionally the text), and reflect this in the FR-001/US-001 acceptance criteria and a test.",
+      "acceptance": "The add acceptance criterion and a unit test confirm the success output contains the newly assigned integer id."
+    },
+    {
+      "severity": "Low",
+      "category": "output_predictability",
+      "description": "The plan states 'no arguments defaulting to help', but argparse with a required subparser prints usage to stderr and exits 2 by default; FR-005 only asserts that no-args 'prints usage covering add/list/delete' and does not pin the stdout/exit-0 behavior, so the friendly no-args path (help on stdout, exit 0) is not acceptance-tested.",
+      "evidence": "PLANNING/plan-v1.json:25 (interfaces: 'no arguments defaulting to help'), :142 (no-args acceptance cites 'prints usage' without exit code); PLANNING/discovery.json:46 (FR-005 'prints usage' without exit code)",
+      "component": "T-001 (demo_app/notes.py cli-dispatch)",
+      "fix": "State explicitly that running with no arguments prints help/usage to stdout and exits 0 (distinct from argparse's stderr/exit-2 default), and add an acceptance assertion for exit code 0 on the no-args path.",
+      "acceptance": "An acceptance criterion and test assert that a no-arguments invocation exits 0 and writes usage to stdout."
+    }
+  ]
+}

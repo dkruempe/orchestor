@@ -1,0 +1,26 @@
+{
+  "reviewer": "plan-ux-reviewer",
+  "dimension": "ux-ui",
+  "verdict": "PASS",
+  "summary": "Plan v2 resolves all three findings from the v1 ux-ui review with concrete, cross-referenced specification and test coverage. F-002 (Mid, non-integer delete id) is now pinned via argparse `type=int` with delete_note(notes, note_id: int) explicitly typing the id, an error flow that names 'non-integer ... id', acceptance criterion 172 asserting a non-zero stderr no-traceback outcome for `delete abc`, and a matching test (`delete abc`) in the unittest matrix (plan-v2.json:3,9,30,41,92,133,172,222; component test list :25). F-003 (Low, add id echo) is now an explicit contract `Added note <id>: <text>` on stdout, carried into acceptance criterion 167 and the test list (plan-v2.json:3,29,38,167,222). F-004 (Low, no-args help stdout/exit 0) is now explicitly distinguished from argparse's stderr/exit-2 default in the interface (:29), decision (:92), acceptance criterion 171, and the test list (plan-v2.json:3,29,92,171,222). The full CLI UX contract — error handling with no tracebacks, add id echo, no-args help on stdout with exit 0, explicit empty-state message for list, stdout/stderr separation, and non-integer delete id — is consistently specified across summary, components, interfaces, data flows, decisions, T-001 acceptance criteria, and the quality_strategy ux_ui/unit_tests sections, and every item maps to a named test case. Two Low advisory items remain (single-token add arity/quoting not surfaced in the sole documentation surface; blank vs whitespace-only input not pinned). These do not block.",
+  "findings": [
+    {
+      "severity": "Low",
+      "category": "usability",
+      "description": "The CLI contract specifies a single positional `add <text>` argument (plan-v2.json:29 interfaces, :38 data flow). Multi-word notes therefore require shell quoting, but the plan does not require the argparse --help/usage text — which ADR-002 makes the sole user-facing documentation surface — to show a quoted example or note the quoting requirement. A user typing `add buy milk` unquoted receives argparse's 'unrecognized arguments' error. ASSUMPTIONS.md:7 acknowledges 'multi-word text works' via a quoted shell argument, but that fact is not surfaced to the end user through the only documentation surface.",
+      "evidence": "plan-v2.json:29 (interfaces: `add <text>` single positional), :38 (data flow), :109 (ADR-002 decision: --help is the documentation surface); ASSUMPTIONS.md:7 (multi-word text via quoted shell argument)",
+      "component": "T-001 (demo_app/notes.py cli-dispatch / --help text)",
+      "fix": "Require the --help/usage text for `add` to show a quoted example (e.g. `add \"your note text\"`) so the single-token arity and quoting requirement are discoverable by the end user.",
+      "acceptance": "Implementer/reviewer confirms --help output includes a quoted multi-word example for `add`; optionally a test asserts the add usage text contains the quoted form."
+    },
+    {
+      "severity": "Low",
+      "category": "error_handling",
+      "description": "Acceptance criterion 176 requires an 'empty/blank note' to fail, but the plan never pins whether 'blank' means empty string only or also whitespace-only input (text.strip() == ''). If the implementer only rejects the empty string, `add \"   \"` would store a whitespace-only note with an assigned id, contradicting NFR-003 and the discovery edge case 'Blank/empty note text' (discovery.json:213). The definition is left to implementer discretion, creating a small test-specification ambiguity in the UX contract.",
+      "evidence": "plan-v2.json:176 (acceptance criterion 'empty/blank note'), :222 (unit_tests 'blank input'); PLANNING/discovery.json:213 (edge_cases 'Blank/empty note text'); NFR-003 (REQUIREMENTS.md:64-69)",
+      "component": "T-001 (demo_app/notes.py add validation)",
+      "fix": "Specify in the CLI contract/acceptance criteria that blank means empty or whitespace-only (e.g. validation via text.strip()), and add a whitespace-only test case to the unittest matrix.",
+      "acceptance": "Acceptance criterion text names whitespace-only input; a test asserts `add \"   \"` exits non-zero with an actionable stderr message and no stored note."
+    }
+  ]
+}

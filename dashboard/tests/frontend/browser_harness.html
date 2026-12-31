@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Frontend Test Harness</title>
+</head>
+<body data-testkit-boot="browser-harness">
+  <header>
+    <h1>Dashboard Frontend Test Harness</h1>
+    <p>
+      Restricted, zero-dependency, same-origin test harness. Loads only allowlisted
+      assets from <code>/static/**</code>, <code>/frontend/**</code> and the explicit
+      fixture route <code>/fixtures/scale-300.json</code>.
+    </p>
+    <p>
+      When Node.js 20 or newer is available, the primary runner is
+      <code>node dashboard/tests/frontend/run_node_tests.mjs</code>. When Node.js is
+      unavailable, start <code>python3 -B dashboard/tests/frontend/run_browser_harness.py</code>
+      from the repository root and open the printed loopback URL as the documented fallback.
+    </p>
+  </header>
+
+  <main id="harness-main" aria-labelledby="harness-heading">
+    <h2 id="harness-heading">Test Results</h2>
+    <p role="status" aria-live="polite" id="harness-status">Loading test cases...</p>
+    <p id="harness-summary">Total: 0 | PASS: 0 | FAIL: 0</p>
+    <dl id="harness-counts">
+      <dt>Total</dt>
+      <dd id="harness-total">0</dd>
+      <dt>Passed</dt>
+      <dd id="harness-passed">0</dd>
+      <dt>Failed</dt>
+      <dd id="harness-failed">0</dd>
+    </dl>
+    <h3>Cases</h3>
+    <ul id="harness-results" aria-label="Frontend test case results"></ul>
+  </main>
+
+  <noscript>
+    <p>This harness requires JavaScript modules; no inline scripts are used.</p>
+  </noscript>
+
+  <script type="module" src="/frontend/testkit.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "environment": {
+    "python": "3.13.5",
+    "opencode": "v2.7.0",
+    "root": "temporary isolated project with 1 task, 1 wave, ~10 files"
+  },
+  "measurements": [
+    {
+      "operation": "init (incl. render)",
+      "runs": 1,
+      "median_ms": 83.0,
+      "min_ms": 83.0,
+      "max_ms": 83.0
+    },
+    {
+      "operation": "status",
+      "runs": 5,
+      "median_ms": 77.2,
+      "min_ms": 76.6,
+      "max_ms": 79.1
+    },
+    {
+      "operation": "validate (early project)",
+      "runs": 5,
+      "median_ms": 77.2,
+      "min_ms": 75.9,
+      "max_ms": 79.4
+    },
+    {
+      "operation": "discovery-import + render",
+      "runs": 1,
+      "median_ms": 79.6,
+      "min_ms": 79.6,
+      "max_ms": 79.6
+    },
+    {
+      "operation": "plan-import (archive/render)",
+      "runs": 1,
+      "median_ms": 84.0,
+      "min_ms": 84.0,
+      "max_ms": 84.0
+    },
+    {
+      "operation": "validate (PLAN_REVIEW)",
+      "runs": 5,
+      "median_ms": 77.1,
+      "min_ms": 76.5,
+      "max_ms": 79.7
+    },
+    {
+      "operation": "task-assign (baseline snapshot)",
+      "runs": 1,
+      "median_ms": 85.2,
+      "min_ms": 85.2,
+      "max_ms": 85.2
+    },
+    {
+      "operation": "task-result (baseline diff + render)",
+      "runs": 1,
+      "median_ms": 84.9,
+      "min_ms": 84.9,
+      "max_ms": 84.9
+    },
+    {
+      "operation": "validate (after task)",
+      "runs": 5,
+      "median_ms": 76.8,
+      "min_ms": 76.0,
+      "max_ms": 77.7
+    }
+  ],
+  "note": "single small project; baseline hashing scales with repository file count; excludes model/agent inference time"
+}

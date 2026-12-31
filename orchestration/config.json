@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "profile": "standard",
+  "limits": {
+    "max_delegation_depth": 2,
+    "max_concurrent_writers": 4,
+    "max_task_attempts": 2,
+    "max_plan_rounds": 3,
+    "max_recovery_attempts": 3,
+    "max_final_review_rounds": 3,
+    "max_wave_review_rounds": 3,
+    "max_replans": 5
+  },
+  "model_policy": {
+    "mode": "project_lock",
+    "runtime_enforcement": "local_plugin",
+    "plugin_path": ".opencode/plugins/model-lock.ts",
+    "plugin_version": 1,
+    "any_fallback": false
+  },
+  "quality": {
+    "blocking_severities": [
+      "Blocker",
+      "High",
+      "Mid"
+    ],
+    "plan_required_review_dimensions": [
+      "architecture",
+      "feasibility",
+      "security",
+      "performance",
+      "maintainability",
+      "testing",
+      "execution-parallelism",
+      "ux-ui"
+    ],
+    "wave_required_review_dimensions": [
+      "code",
+      "testing",
+      "security"
+    ],
+    "final_required_review_dimensions": [
+      "user_acceptance"
+    ],
+    "require_independent_review": true,
+    "require_tests_for_implementation": true
+  },
+  "isolation": {
+    "mode": "ownership",
+    "note": "Parallel writers must own disjoint paths. Optional worktree execution requires a committed Git baseline."
+  },
+  "autonomy": {
+    "allowed": [
+      "read_repository",
+      "write_project_files_within_owned_paths",
+      "run_tests_and_local_tools",
+      "reversible_configuration_changes_within_project",
+      "local_refactoring_within_approved_plan"
+    ],
+    "human_approval_required": [
+      "production_deploy",
+      "destructive_database_operation",
+      "delete_user_data",
+      "external_financial_transaction",
+      "publish_credentials_or_sensitive_data",
+      "change_access_controls",
+      "external_communication",
+      "irreversible_operation",
+      "git_push",
+      "security_control_bypass",
+      "model_migration"
+    ]
+  }
+}

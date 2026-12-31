@@ -1,0 +1,18 @@
+# PROJECT_PLAN – Autonomous Multi-Agent Engineering Orchestration System
+
+Valid statuses: `NOT STARTED`, `PLANNED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `VERIFIED`,
+`ACCEPTED`, `DEFERRED`, `REJECTED`.
+
+| Task-ID | Description | Status | Owner | Acceptance criteria | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| TASK-001 | Phase 0 environment and capability discovery | VERIFIED | autonomous-orchestrator | OpenCode version, config, agents, models, permissions, worktree, subagent depth and persistence capabilities verified from installed version and V2 docs | audit/00_environment_discovery.md |
+| TASK-002 | Phase 1 requirements, architecture, agent model, state and security design | VERIFIED | autonomous-orchestrator | Requirements, architecture, agent inventory/contracts, state/recovery design and permission model documented and traceable | audit/01_requirements.md |
+| TASK-003 | Phase 2 independent architecture review and remediation | VERIFIED | general reviewer subagent + autonomous-orchestrator | Independent review findings resolved; re-review confirms no unresolved Blocker/High/Mid | audit/06_architecture_review.md |
+| TASK-004 | Phase 3-6 implementation: state engine, agents, command, skill, tests | VERIFIED | autonomous-orchestrator + subagents | orchctl CLI, 29 agents, command, protocol skill, config/catalog, unit/integration tests implemented; negative cases covered | audit/07_implementation_report.md |
+| TASK-005 | Phase 7 integration and hardening tests | VERIFIED | autonomous-orchestrator + tester subagent | 97-test suite, scripted lifecycle smoke test, real compact E2E ACCEPTED, OpenCode agent/config validation, strict governance verifier pass | audit/verification/test-report.md |
+| TASK-006 | Phase 8 final acceptance, documentation and delivery | VERIFIED | autonomous-orchestrator + independent reviewer | Final acceptance review, README/operations/testing/troubleshooting docs, governance state and handoff reconciled | audit/09_final_readiness.md |
+| TASK-007 | Global model lock Phase A/B discovery and design | VERIFIED | autonomous-orchestrator + independent reviewers | Runtime/session API/plugin hook/model inheritance discovery; schema, 3-level verification, fail-closed, immutable lock/migration, status/audit and test design documented | audit/10_model_lock_discovery.md, audit/11_model_lock_design.md |
+| TASK-008 | Global model lock Phase C independent design reviews | VERIFIED | plan-architecture/security/feasibility/testing reviewers | All Block/High/Mid findings resolved across two review rounds; four PASS verdicts recorded | audit/12_model_lock_phase_c_reviews.md |
+| TASK-009 | Global model lock Phase D implementation | VERIFIED | autonomous-orchestrator | Role-based selection removed; lock/plugin/3 verification levels/fail-closed/migration/status/recover/audit implemented; config/catalog/29 agents updated; plugin SHA pinned | audit/13_model_lock_implementation.md |
+| TASK-010 | Global model lock Phase E verification | VERIFIED | autonomous-orchestrator | 97 tests OK, smoke ACCEPTED, py_compile, opencode debug config/agents, strict verifier, consistency checker, real isolated runtime_model_lock_check PASS | audit/verification/test-report.md, audit/verification/model-lock-runtime-check.json |
+| TASK-011 | Global model lock Phase F independent reviews and final report | VERIFIED | independent architecture/security/acceptance reviewers | Independent Phase F architecture/security/acceptance reviews PASS with no Blocker/High/Mid; docs/handoff/final report updated | audit/16_model_lock_architecture_review.md, audit/17_model_lock_security_review.md, audit/18_model_lock_acceptance_review.md |

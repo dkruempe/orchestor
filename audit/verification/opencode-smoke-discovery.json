@@ -1,0 +1,226 @@
+{
+  "original_idea": "OpenCode runtime smoke check - do not implement",
+  "interpreted_objective": "Produce and verify a minimal, offline, standard-library-only local notes CLI (create/list/delete with durable local storage) as a smoke check that exercises the autonomous orchestration runtime end-to-end. The phrase \"do not implement\" is interpreted as \"do not modify the orchestration system or its state files\"; the actual deliverable created by this lifecycle is the tiny notes CLI, not a production feature of the orchestrator.",
+  "functional_requirements": [
+    {
+      "id": "FR-001",
+      "description": "The user can create a new note with non-empty text via the CLI, and the note is persisted to the local store.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Running the create command with non-empty text exits with code 0 and the note is present in the store afterward.",
+        "A created note is returned by a subsequent list operation."
+      ]
+    },
+    {
+      "id": "FR-002",
+      "description": "The user can list all persisted notes, each showing its stable id, text, and creation timestamp.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "After creating N notes, listing returns exactly those N notes.",
+        "Each listed note has a unique id, non-empty text, and a creation timestamp."
+      ]
+    },
+    {
+      "id": "FR-003",
+      "description": "The user can delete a persisted note by its unique id.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Deleting an existing id removes that note from a subsequent list.",
+        "Deleting a non-existent id fails with a non-zero exit code and a clear message, and leaves the store unchanged."
+      ]
+    },
+    {
+      "id": "FR-004",
+      "description": "Every note has a stable unique identifier that is unchanged across operations and restarts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Two distinct created notes never share an id.",
+        "The same note reports the same id when listed before and after a process restart."
+      ]
+    },
+    {
+      "id": "FR-005",
+      "description": "The CLI provides a usage/help output describing the create, list, and delete commands.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Running the CLI with --help prints usage text naming create, list, and delete and exits with code 0."
+      ]
+    }
+  ],
+  "non_functional_requirements": [
+    {
+      "id": "NFR-001",
+      "category": "reliability",
+      "description": "Notes survive process restarts via a persistent file, written atomically to avoid partial writes.",
+      "acceptance_criteria": [
+        "A note created before process exit is listed by a fresh process started afterward.",
+        "A store write is committed via temporary-file-plus-replace so an interrupted write does not truncate the store file."
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "category": "compatibility",
+      "description": "The implementation uses only the Python standard library and requires no third-party packages.",
+      "acceptance_criteria": [
+        "The CLI imports no modules outside the Python standard library.",
+        "The canonical test command python3 -m unittest runs without installing any dependency."
+      ]
+    },
+    {
+      "id": "NFR-003",
+      "category": "performance",
+      "description": "Create, list, and delete are responsive for a small local dataset of up to 1000 notes.",
+      "acceptance_criteria": [
+        "Create, list, and delete each complete within a 1-second guideline for a store of up to 1000 notes on the development machine."
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "category": "security",
+      "description": "Note content is treated as user data: not written to logs as secret material, and the store file is created with restrictive permissions.",
+      "acceptance_criteria": [
+        "No note text is emitted to stdout or stderr except by the intentional list command.",
+        "A newly created store file has permissions no broader than user read/write (e.g., 0600)."
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "category": "usability",
+      "description": "The CLI reports clear, actionable errors and uses non-zero exit codes for failures.",
+      "acceptance_criteria": [
+        "Invalid or missing arguments produce a non-zero exit code and a message naming the correct usage.",
+        "A missing or corrupt store file is reported with a non-zero exit code and a message without a raw traceback."
+      ]
+    },
+    {
+      "id": "NFR-006",
+      "category": "maintainability",
+      "description": "The deliverable is a small module with a unit test suite and a README for future maintenance.",
+      "acceptance_criteria": [
+        "The deliverable includes unit tests covering create, list, delete, and error cases.",
+        "A README documents the commands and usage."
+      ]
+    }
+  ],
+  "user_stories": [
+    {
+      "id": "US-001",
+      "role": "local user",
+      "goal": "capture a quick note via the CLI",
+      "benefit": "remember information later without leaving the terminal",
+      "acceptance_criteria": [
+        "The user runs the create command with text and the note appears in a later list."
+      ]
+    },
+    {
+      "id": "US-002",
+      "role": "local user",
+      "goal": "see all saved notes",
+      "benefit": "review what was captured at a glance",
+      "acceptance_criteria": [
+        "The user runs the list command and sees id, text, and timestamp for every saved note."
+      ]
+    },
+    {
+      "id": "US-003",
+      "role": "local user",
+      "goal": "remove an unwanted note",
+      "benefit": "keep the notes list tidy",
+      "acceptance_criteria": [
+        "The user deletes a note by id and it disappears from the list; deleting that id again fails with a clear message."
+      ]
+    },
+    {
+      "id": "US-004",
+      "role": "local user",
+      "goal": "keep notes between runs",
+      "benefit": "avoid data loss across sessions",
+      "acceptance_criteria": [
+        "The user creates a note, exits the process, runs list in a new process, and the note is still present."
+      ]
+    }
+  ],
+  "assumptions": [
+    "Single local user on a single machine; no concurrent multi-process writers.",
+    "Python 3 standard library is available in the target environment, as already required by this repository.",
+    "Persistence uses a single local JSON file; the exact fields and location are implementation details left to the planner.",
+    "The phrase 'do not implement' refers to the orchestration system itself, not the smoke-check notes CLI; orchestrator, state files, generated views, and agent/command definitions must remain untouched.",
+    "The CLI is invoked locally from a POSIX shell and is not intended for network or multi-user use.",
+    "Smoke-check scope means minimal features; edit/update, search, tags, and multi-file stores are not required."
+  ],
+  "open_questions": [
+    {
+      "id": "Q-001",
+      "question": "How should 'do not implement' be reconciled with the required notes CLI deliverable?",
+      "resolution": "Interpret as: do not modify the orchestration system or its state. The notes CLI is the sanctioned smoke artifact per the parent task scope. Planning must keep owned paths outside orchestration/, .opencode/, and .autonomous/** state files; see assumption 4."
+    },
+    {
+      "id": "Q-002",
+      "question": "What is the default storage location for the notes file?",
+      "resolution": "Plan: default to notes.json in the current working directory, overridable via a --file flag and/or NOTES_FILE environment variable. The planner records the final choice in the plan."
+    },
+    {
+      "id": "Q-003",
+      "question": "Which identifier scheme should note ids use (integer counter vs UUID)?",
+      "resolution": "Plan: any unique, stable id (e.g., uuid4 hex or a monotonic counter) is acceptable. The planner selects and documents one; the only hard requirement is uniqueness and stability (FR-004)."
+    }
+  ],
+  "resolved_questions": [
+    "Implementation language: Python 3, standard library only.",
+    "Operations in scope: create, list, delete (no edit/update in v1).",
+    "Persistence: single local JSON file with atomic write.",
+    "No production artifacts of the orchestration system are to be changed by this project."
+  ],
+  "constraints": [
+    "Runs fully offline; no network access required or permitted.",
+    "Standard-library-only; no third-party packages or plugins.",
+    "Must not modify orchestration/orchctl.py, .opencode/, .autonomous/** state files, or generated Markdown views.",
+    "Scope is smoke-check sized: create, list, delete only.",
+    "Local single-process usage; no deployment target.",
+    "Python 3 runtime is required."
+  ],
+  "risks": [
+    "Concurrent CLI invocations could corrupt the notes file; mitigated by atomic writes and documenting the single-writer assumption.",
+    "A manually corrupted or partially written notes.json would fail at startup; mitigated by clear error reporting and preserving the original file.",
+    "Broad default file permissions could expose note contents; mitigated by creating the file with restrictive (user-only) permissions.",
+    "Scope creep beyond the smoke check could delay acceptance; mitigated by a strict out-of-scope list and a small requirement set.",
+    "The 'do not implement' wording could be misread as 'produce nothing'; resolved by explicit interpretation (assumption 4, Q-001)."
+  ],
+  "success_criteria": [
+    "All FR and NFR acceptance criteria are objectively verified by passing tests.",
+    "The end-to-end CLI smoke flow (create -> list -> delete -> persist across restart) executes successfully.",
+    "No changes are made to orchestration or agent system files.",
+    "The deliverable runs with zero third-party dependencies."
+  ],
+  "out_of_scope": [
+    "Editing or updating existing notes.",
+    "Search, filtering, tags, categories, or note ordering preferences.",
+    "Multi-user support, sync, cloud backup, or any network feature.",
+    "Encryption or authentication of notes.",
+    "A graphical or web interface.",
+    "Any database other than a local file.",
+    "Deployment, packaging, or distribution."
+  ],
+  "discovery_areas": {
+    "functional_requirements": "FR-001..FR-005 define create, list, delete, stable unique identity, and CLI help; prioritized must/should with testable acceptance criteria covering success and failure paths.",
+    "non_functional_requirements": "NFR-001..NFR-006 cover durability/atomic writes, stdlib-only portability, small-dataset performance, secret handling and file permissions, error usability, and maintainability/testing.",
+    "intended_users": "A single local technical user exercising the CLI from a shell; the project is primarily a smoke subject for the orchestration runtime rather than a consumer product.",
+    "user_journeys": "Capture a note, review all saved notes, remove an unwanted note, and verify notes survive a process restart.",
+    "business_objectives": "Validate the autonomous orchestration lifecycle end-to-end with a trivial deliverable; the notes utility value is secondary to proving the runtime smoke behavior.",
+    "expected_behavior": "Commands create/list/delete operate on a local JSON store; list shows id, text, and timestamp; help and errors are printed with appropriate exit codes.",
+    "edge_cases": "Empty vs. non-empty create text, deleting a non-existent id, first run with no store file, and a missing or corrupt store file.",
+    "error_handling": "Non-zero exit codes with actionable messages; missing arguments, unknown ids, corrupt files, and invalid input produce clear errors without raw tracebacks.",
+    "security_requirements": "No secret material is logged; the store file is created with restrictive user-only permissions; no network, elevation, or access-control changes.",
+    "performance_expectations": "N/A beyond a smoke threshold: operations are trivial for a small local dataset; NFR-003 sets a 1-second guideline for up to 1000 notes.",
+    "scalability": "N/A: single-user local CLI with a single file store; no horizontal scaling or concurrency targets.",
+    "integration_requirements": "N/A: no external services, APIs, or plugins; the only contracts are the local notes file and the CLI command surface.",
+    "data_requirements": "A single local JSON file holding an array of notes with id, text, and created timestamp; a corrupt file is reported and the original preserved.",
+    "infrastructure_requirements": "Python 3 standard library only; no server, database, or container is required.",
+    "operational_requirements": "No service or scheduler; the store file is user-managed, and the CLI runs on demand with normal output only.",
+    "ux_ui_expectations": "Simple terminal CLI with clear subcommands, a --help usage text, and readable create/list/delete output.",
+    "accessibility": "N/A beyond terminal text output: plain, unformatted text supports simple-terminal and screen-reader consumption; no graphical UI.",
+    "maintainability": "Small single module with unit tests and a README; the atomic-write store is isolated so future features can extend without rewriting persistence.",
+    "testing_requirements": "Unit tests cover create/list/delete success and error/edge cases plus durability across reload, run with python3 -m unittest; independent testing review follows the lifecycle.",
+    "deployment_lifecycle": "No deployment; the deliverable is a locally run script produced and verified only within the orchestration lifecycle."
+  }
+}

@@ -87,6 +87,9 @@ permissions:
     resource: "project-quality-governance"
     effect: allow
   - action: "skill"
+    resource: "ui-design-quality"
+    effect: allow
+  - action: "skill"
     resource: "engineering-definition-of-done"
     effect: allow
   - action: "skill"
